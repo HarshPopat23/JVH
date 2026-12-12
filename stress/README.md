@@ -104,3 +104,37 @@ above and run the following after installing the browser dependencies in the
 ```powershell
 python frontend/smoke.py schema-doc.html --traces valid-trace.html invalid-trace.html
 ```
+
+## Million-line stress check
+
+From the repository root, run `python stress/check_scale.py` for a temporary
+run. To keep the generated schemas and offline HTML reports, choose a new
+directory and run the following in PowerShell.
+
+```powershell
+python .\stress\check_scale.py --keep .\scale-run
+Start-Process .\scale-run\scale.html
+```
+
+The test exercises three independent cases with `Options(unlimited=True)`.
+It uses the original workflow and the valid instance without a contexts file.
+The large case needs substantial RAM and generates about 125 MB on disk.
+
+| Case | Expected result |
+| --- | --- |
+| Nested schema and instance | 2,048 array levels, valid, last pointer preserved |
+| Wide instance | 300,002 trace visits, including the root |
+| Workflow with 72 domains and 3,744 stages | 1,026,650 lines, 269,731 nodes and 3,752 resources |
+| Automatic discovery | 1,618,183 states and 153,524 dynamic sites |
+| Offline resolver replay | All 921,144 selections agree |
+| Valid instance | 45,067 visits, locked owner resolves to the locked profile |
+
+Search for `stage-domain-63-complete.owner` in Graph or Documentation.
+Its source starts at line 1,026,393. With the optional Playwright setup
+from the [explorer guide](../frontend/README.md), run
+`python frontend/smoke.py scale-run/scale.html --expanded` to check the
+trace, source ranges, last stage, documentation search and raw schema.
+
+To run the CLI on the retained schema with a different instance, use
+`python -m jvh doc scale-run/expanded.schema.json --unlimited --instance stress/large.invalid.json --strict -o scale-run/invalid.html`.
+The invalid example should exit 1.

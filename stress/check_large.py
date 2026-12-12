@@ -15,8 +15,12 @@ def check():
     doc = build_document(path, options=Options(auto_contexts=True))
     if doc.diagnostics or not doc.discovery.complete:
         raise SystemExit(f"Incomplete discovery: {doc.diagnostics[:5]}")
+    Draft202012Validator.check_schema(doc.roots[0].value)
+    replay(doc, 17_076)
+
+
+def replay(doc, expected_sites):
     root = doc.roots[0]
-    Draft202012Validator.check_schema(root.value)
     registry = (
         Registry().with_resource(root.uri, Resource.from_contents(root.value)).crawl()
     )
@@ -48,7 +52,7 @@ def check():
                         f"Selection mismatch on path {number} at {node.pointer}"
                     )
                 selections += 1
-    if (sites, selections) != (17076, 102456):
+    if (sites, selections) != (expected_sites, 6 * expected_sites):
         raise SystemExit(f"Unexpected counts: {sites}, {selections}")
     print(f"PASS  Verified {selections:,} selections at {sites:,} sites.")
 

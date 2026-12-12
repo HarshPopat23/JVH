@@ -18,7 +18,7 @@ DOMAINS = (
 ZONES = ("east", "west")
 
 
-def generate():
+def generate(domains=DOMAINS):
     source = Path(__file__).with_name("workflow.schema.json")
     original = json.loads(source.read_text(encoding="utf-8"))
     templates = original["$defs"]
@@ -58,7 +58,7 @@ def generate():
             },
         }
 
-    stages = [(domain, kind) for domain in DOMAINS for kind in kinds]
+    stages = [(domain, kind) for domain in domains for kind in kinds]
     names = [f"{domain}-{kind}" for domain, kind in stages]
     for i, (_, kind) in enumerate(stages):
         name = names[i]

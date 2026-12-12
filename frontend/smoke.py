@@ -185,10 +185,59 @@ def check_trace(browser, html, expected):
     page.close()
 
 
+def check_expanded(browser, html):
+    page = browser.new_page(viewport={"width": 1440, "height": 860}, offline=True)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)[:240]))
+    page.set_default_timeout(90000)
+    page.goto(html.resolve().as_uri())
+    loc = page.locator
+    loc(".visit").first.wait_for()
+    assert loc(".traceHeading div").inner_text().strip() == "Valid"
+    page.get_by_label("Search trace").fill("/locked/owner")
+    assert "locked#/$defs/actor" in loc(".visitDetails").inner_text()
+    loc("#graph").click()
+    loc(".card").first.wait_for()
+    term = "stage-domain-63-complete.owner"
+    loc("#query").fill(term)
+    page.keyboard.press("Enter")
+    loc("#source .selected").first.wait_for()
+    assert "L1026393" in loc("#inspect .location").inner_text()
+    ranges = page.get_by_label("Source line range")
+    assert ranges.input_value() == "1000000"
+    ranges.select_option("500000")
+    page.get_by_label("Select line 500001", exact=True).wait_for()
+    page.get_by_label("Reveal selected lines").click()
+    loc("#source .selected").first.wait_for()
+    loc("#docs").click()
+    loc("#loading").wait_for(state="hidden")
+    frame = page.frames[1]
+    frame.locator("article").first.wait_for()
+    frame.locator("#search").fill(term)
+    frame.locator("#search").press("Enter")
+    card = frame.locator("#chapter details.card[open]").first
+    card.wait_for()
+    assert "../core#actor" in card.inner_text()
+    card.locator(".raw").click()
+    frame.locator(".resource[open] pre").filter(
+        has_text="domain-63-complete"
+    ).first.wait_for()
+    assert not errors, errors[:3]
+    page.close()
+    print(
+        "Verified million-line trace, source ranges, documentation search and raw schema"
+    )
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("html", type=Path)
     parser.add_argument("--chromium")
+    parser.add_argument(
+        "--expanded",
+        action="store_true",
+        help="check the scale.html report from stress/check_scale.py",
+    )
     parser.add_argument("--traces", nargs=2, type=Path, metavar=("VALID", "INVALID"))
     args = parser.parse_args()
     with sync_playwright() as p:
@@ -197,6 +246,10 @@ if __name__ == "__main__":
                 executable_path=args.chromium,
                 args=["--disable-webgl" if fallback else "--enable-unsafe-swiftshader"],
             )
+            if args.expanded:
+                check_expanded(browser, args.html)
+                browser.close()
+                break
             check(browser, fallback, args.html)
             if args.traces:
                 check_trace(browser, args.traces[0], True)

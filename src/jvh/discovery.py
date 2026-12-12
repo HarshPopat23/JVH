@@ -17,6 +17,7 @@ class Scopes:
     """Intern equivalent outermost bindings independently of traversal order."""
 
     def __init__(self, index, result):
+        self.unlimited = index.doc.unlimited
         self.local = defaultdict(dict)
         names = {r.dynamic for n in index.doc.nodes for r in n.refs if r.dynamic}
         for uri, name in sorted(index.dynamic):
@@ -39,7 +40,7 @@ class Scopes:
             bindings = frozenset(merged.items())
             if bindings not in self.ids:
                 self.size += len(merged)
-                if self.size > MAX_BINDINGS:
+                if not self.unlimited and self.size > MAX_BINDINGS:
                     raise DiscoveryLimit(f"exceeded {MAX_BINDINGS} scope bindings")
                 number = len(self.scopes)
                 self.ids[bindings] = number
@@ -62,7 +63,7 @@ def discover(index, entries):
     doc = index.doc
     result = doc.discovery = Discovery(complete=not doc.diagnostics)
     scopes = Scopes(index, result)
-    roots = []
+    roots = {}
     if entries:
         for uri in entries:
             try:
@@ -71,10 +72,9 @@ def discover(index, entries):
                 doc.diagnostics.append(f"Discovery entry {uri}: {exc}")
                 result.complete = False
             else:
-                if root not in roots:
-                    roots.append(root)
+                roots[root] = None
     else:
-        roots.append(doc.roots[0])
+        roots[doc.roots[0]] = None
 
     unsupported = set()
     queue = deque()
@@ -94,7 +94,7 @@ def discover(index, entries):
         state = node, scope
         if state in seen:
             return
-        if len(seen) >= MAX_STATES:
+        if not doc.unlimited and len(seen) >= MAX_STATES:
             raise DiscoveryLimit(f"exceeded {MAX_STATES} states")
         seen.add(state)
         if not source or source.uri != node.uri or keyword in ("$ref", "$dynamicRef"):
@@ -108,7 +108,7 @@ def discover(index, entries):
             seen.clear()
             enqueue(root, 0)
             while queue:
-                if result.states >= MAX_STATES:
+                if not doc.unlimited and result.states >= MAX_STATES:
                     raise DiscoveryLimit(f"exceeded {MAX_STATES} states")
                 node, scope, route = queue.popleft()
                 result.states += 1

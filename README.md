@@ -40,6 +40,7 @@ expandable sections, reference links and raw JSON work without JavaScript.
 | `--auto-contexts` | Discover reachable dynamic scopes for Draft 2020-12. |
 | `--entry URI` | Choose a resource as a starting point. Repeat for multiple entries. Implies automatic discovery. |
 | `--contexts PATH` | Show verified paths to particular 2020-12 dynamic reference sites. |
+| `--unlimited` | Remove JVH complexity budgets for trusted inputs. See [large schemas](#very-large-or-deeply-nested-schemas). |
 | `--strict` | Any diagnostic suppresses both writing and opening, preserving any previous output. |
 
 Exit **0** means the page was written, including partial results and browser
@@ -98,6 +99,41 @@ modern browser. It uses WebGL 2 with a Canvas 2D fallback. All schema files,
 source lines and documentation are embedded in the output. Review the file
 before sharing. The same input and discovery limits apply to both formats.
 
+## Very large or deeply nested schemas
+
+Use `--unlimited` only with trusted local files. This example opens the trace,
+graph, dynamic scopes and documentation together. It needs no contexts file.
+
+```powershell
+python -m jvh doc .\stress\large.schema.json --unlimited --instance .\stress\large.valid.json --strict -o .\scale.html --open
+```
+
+For a schema alone, replace `--instance .\stress\large.valid.json` with
+`--graph`. The Python equivalent is `Options(graph=True, unlimited=True)`.
+The flag applies to one build. It removes JVH's file, nesting, keyword,
+resource, registration, node, location, explanation, manual path, discovery
+and trace budgets, including the coefficient limit. Existing commands keep
+their default budgets.
+
+JSON parsing, schema traversal and evaluation use explicit stacks in this
+mode. The CLI writes the report incrementally. Documentation links to each
+child card, and the explorer loads groups of cards and raw resources on
+demand. Use the **Source line range** selector for files over 500,000 lines.
+Selecting a node jumps to its range automatically.
+
+Memory, CPU time, disk space, numeric representation and browser capacity
+still apply. The index, reachable states and trace live in memory. Long
+pointers can take quadratic space with depth and independent dynamic bindings
+can produce exponentially many states. The browser must decode the graph.
+For analysis without HTML, call `build_document` with
+`Options(unlimited=True, auto_contexts=True)` and inspect `doc.discovery`.
+Use the [million-line stress check](stress/README.md#million-line-stress-check)
+to measure your machine.
+
+Unique keys, UTF-8, offline resolution, dialect support, regex timeouts,
+non-progressing cycle detection, strict diagnostics and input protection
+still apply. An invalid instance produces an inspectable trace and exit 1.
+
 ## Trace an instance
 
 Run these commands from the repository root. Each creates a single offline
@@ -139,10 +175,9 @@ Registered schemas and their source text remain embedded.
 Tracing requires a complete Draft 2020-12 graph. Custom dialects, missing
 references and cycles without progress stop the build. Format and content
 are annotations. Patterns use Python's `regex` engine with a one-second
-timeout per match. Its syntax can differ from ECMAScript. Limits include
+timeout per match. Its syntax can differ from ECMAScript. Default limits include
 250,000 visits, 160 active visits, 32 Mi characters of instance pointers and
-4,300 digits per `multipleOf` coefficient. Input and discovery limits still
-apply. An incomplete evaluation fails without replacing the output.
+4,300 digits per `multipleOf` coefficient. Use `--unlimited` to lift these budgets. An incomplete evaluation fails without replacing the output.
 
 ```python
 from jvh import Options, build_document
@@ -191,7 +226,7 @@ enumerate repeated walks around a cycle.
 
 Discovery is opt-in and works without a JSON sidecar. JVH marks the search
 incomplete on diagnostics, unsupported resource transitions or exhaustion of
-the 1,000,000-state or 1,000,000 stored-binding budgets. In that case the
+the default 1,000,000-state or 1,000,000 stored-binding budgets. In that case the
 default report still shows the results found so far. Use `--strict` to
 suppress partial output and exit with code 3.
 
@@ -283,7 +318,7 @@ and `OSError` for filesystem errors. Strict mode and output protection belong
 to the CLI.
 
 Inputs must be UTF-8 JSON with unique keys, finite numbers and valid Unicode.
-Limits are 8 MiB per file, 32 MiB total, depth 64 (root at zero), 1,023
+Default limits are 8 MiB per file, 32 MiB total, depth 64 (root at zero), 1,023
 registrations, 1,024 resources, 65,536 schema nodes, 16,384 keywords per node,
 32 Mi characters each for accumulated location and explanation budgets,
 and 64 manually supplied contexts with up to 64 steps each.

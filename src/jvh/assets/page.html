@@ -94,7 +94,10 @@
 <section class="group">
 <h2>{{ key|capitalize if key == 'properties' else key }} <span class="count">{{ children|length }}</span></h2>
 <p>{{ meaning(n,key) }}</p>
-{% for child in children %}{{ card(child) }}{% endfor %}
+{% for child in children %}
+{% if doc.unlimited %}<a href="#{{ child.id }}">{{ child.name or '""' }}</a>{{ " · " if not loop.last }}
+{% else %}{{ card(child) }}{% endif %}
+{% endfor %}
 </section>
 {% endfor %}
 {% if top %}</article>{% else %}</div></details>{% endif %}
@@ -118,7 +121,7 @@ JVH <span>Schema docs</span></a>
 <summary>Schema outline</summary>
 <div id="matches" role="status"></div>
 <nav id="tree" aria-label="Schemas and fields">
-{% for node in doc.nodes %}
+{% for node in ([] if paged else doc.nodes) %}
 <a class="{{ 'file' if not node.pointer else 'field' }}" href="#{{ node.id }}" data-depth="{{ [node.pointer.count('/'), 6]|min }}" title="{{ node.path }}" data-text="{{ node.title }} {{ node.description }} {{ node.kind }} {{ node.path }} {{ node.uri }} {% for note in node.notes %}{{ note.key }} {% endfor %}{% for r in node.refs %}{{ r.literal }}{% endfor %}">{{ node.name or '""' }}</a>
 {% endfor %}
 </nav>
@@ -154,7 +157,14 @@ JVH <span>Schema docs</span></a>
 </details>
 </section>
 {% endif %}
+{% if paged %}
+<div id="chapter" data-size="{{ paged }}"></div>
+{% elif doc.unlimited %}
+{# Avoid recursive macros and the browser's DOM nesting limit. #}
+{% for node in doc.nodes %}{{ card(node,not node.pointer) }}{% endfor %}
+{% else %}
 {% for node in doc.roots %}{{ card(node,true) }}{% endfor %}
+{% endif %}
 <section id="diagnostics"><h2>Diagnostics</h2>
 {% if doc.diagnostics %}<ul>{% for item in doc.diagnostics %}<li class="warn">{{ item }}</li>{% endfor %}</ul>
 {% elif doc.trace %}<p>No schema diagnostics. {{ doc.trace.name }} is {{ 'valid' if doc.trace.valid else 'invalid' }}. See Trace for the {{ doc.trace.steps|length }} evaluation visits.</p>
@@ -167,10 +177,11 @@ JVH <span>Schema docs</span></a>
 <dl><dt>Schema</dt><dd>{{ target(n) }}</dd><dt>Retrieved as</dt><dd>{{ n.retrieval }}</dd>
 <dt>Source</dt><dd>{{ n.source }}#{{ n.pointer }}</dd>
 <dt>Dialect</dt><dd>{{ n.dialect }} · {{ 'declared' if n.declared is not none else ('inherited' if n.pointer else 'fallback') }}</dd></dl>
-<pre>{{ n.value|pretty }}</pre>
+{% if paged %}<pre data-source="{{ n.raw_id }}"></pre>
+{% elif doc.unlimited %}<pre>{% for part in encode(n.value) %}{{ part }}{% endfor %}</pre>{% else %}<pre>{{ n.value|pretty }}</pre>{% endif %}
 </details>
 {% endfor %}
 </section>
 </main>
-<script>{% include 'search.js' %}</script>
+{% if not paged %}<script>{% include 'search.js' %}</script>{% endif %}
 </body></html>

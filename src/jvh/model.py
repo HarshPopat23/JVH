@@ -17,6 +17,7 @@ class Options:
     entries: Sequence[str] = ()
     graph: bool = False
     instance: Path | str | None = None
+    unlimited: bool = False
 
 
 @dataclass
@@ -147,3 +148,4 @@ class Document:
     discovery: Discovery | None = None
     source_text: dict[Path, str] = field(default_factory=dict)
     trace: ExecutionTrace | None = None
+    unlimited: bool = False

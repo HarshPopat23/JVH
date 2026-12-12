@@ -312,6 +312,9 @@ select {
   padding-right: 15px;
   user-select: none;
 }
+#sourcePane:has(select) .line > button {
+  width: 85px;
+}
 .line.selected,
 .line.selected > button {
   background: var(--wash);

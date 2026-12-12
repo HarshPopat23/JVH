@@ -248,7 +248,11 @@ function App({ model }: { model: Workspace }) {
         )}
       </main>
       {hasBook && (
-        <Documentation visible={mode === "docs"} target={docs ?? ""} />
+        <Documentation
+          model={model}
+          visible={mode === "docs"}
+          target={docs ?? ""}
+        />
       )}
     </>
   );

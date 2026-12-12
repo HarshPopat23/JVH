@@ -5,7 +5,8 @@ import webbrowser
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-from . import Options, build_document, render_html
+from . import Options, build_document
+from .render import render_chunks
 
 
 def registration(value):
@@ -15,7 +16,7 @@ def registration(value):
     return uri, Path(path)
 
 
-def write_page(path, text, sources):
+def write_page(path, chunks, sources):
     output = path.resolve()
     if output.exists() and not output.is_file():
         raise ValueError(f"expected regular output file: {output}")
@@ -25,13 +26,18 @@ def write_page(path, text, sources):
     ):
         raise ValueError(f"output aliases an input file: {output}")
     # Replace only a complete page, even if the destination already exists.
-    with NamedTemporaryFile(dir=output.parent, delete=False) as temp:
-        try:
-            temp.write(text.encode("utf-8"))
-            temp.close()
-            os.replace(temp.name, output)
-        finally:
-            Path(temp.name).unlink(missing_ok=True)
+    pending = None
+    try:
+        with NamedTemporaryFile(dir=output.parent, delete=False) as temp:
+            pending = Path(temp.name)
+            for chunk in chunks:
+                temp.write(chunk.encode("utf-8"))
+        os.replace(pending, output)
+        pending = None
+    finally:
+        # Windows requires a closed handle even if rendering failed mid-stream.
+        if pending is not None:
+            pending.unlink(missing_ok=True)
     return output
 
 
@@ -44,6 +50,11 @@ def main(argv=None):
         "doc", help="build a searchable HTML document"
     )
     doc.add_argument("schema", type=Path)
+    doc.add_argument(
+        "--unlimited",
+        action="store_true",
+        help="remove JVH size, depth, discovery and trace budgets for trusted local inputs (uses available memory and disk)",
+    )
     doc.add_argument(
         "--instance",
         type=Path,
@@ -108,6 +119,7 @@ def main(argv=None):
             entries=args.entry,
             graph=args.graph,
             instance=args.instance,
+            unlimited=args.unlimited,
         )
         document = build_document(args.schema, options=options)
         if result := document.discovery:
@@ -127,7 +139,10 @@ def main(argv=None):
             print(f"warning: {warning}", file=sys.stderr)
         if args.strict and document.diagnostics:
             return 3
-        output = write_page(args.output, render_html(document), document.sources)
+        output = write_page(args.output, render_chunks(document), document.sources)
+    except MemoryError:
+        print("jvh: insufficient memory to finish this document", file=sys.stderr)
+        return 2
     except (ValueError, OSError, RuntimeError) as exc:
         print(f"jvh: {exc}", file=sys.stderr)
         return 2

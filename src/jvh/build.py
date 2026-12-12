@@ -5,6 +5,7 @@ from .explain import COMMON, D7, D19, D20, DIALECTS, GROUPS, LABELS, MODERN, exp
 from .inputs import MAX_NODES, MAX_RESOURCES, Inputs
 from .model import Document, Node, Options
 from .registry import Index, absolute, split
+from .traversal import drive
 
 
 def identity(value, base, dialect, warn):
@@ -36,7 +37,7 @@ def dialect_uri(value):
 
 class Builder:
     def __init__(self, options):
-        self.doc = Document()
+        self.doc = Document(unlimited=options.unlimited)
         self.inputs = Inputs(self.doc)
         self.index = Index(self.doc)
         self.options = options
@@ -83,7 +84,9 @@ class Builder:
                 warn(f"Unknown dialect {dialect}. Display only.")
         elif dialect not in LABELS:
             warn(f"Unknown nested dialect {dialect}. Display only.")
-        if len(obj) > 16384 or len(obj) * len(pointer) > 32 * 2**20:
+        if not self.doc.unlimited and (
+            len(obj) > 16384 or len(obj) * len(pointer) > 32 * 2**20
+        ):
             raise ValueError("too many keywords or oversized keyword locations")
         node = Node(
             source,
@@ -99,13 +102,15 @@ class Builder:
             required,
         )
         if not relative:
-            if len(self.doc.resources) >= MAX_RESOURCES:
+            if not self.doc.unlimited and len(self.doc.resources) >= MAX_RESOURCES:
                 raise ValueError(f"resource count exceeds {MAX_RESOURCES}")
             self.doc.resources.append(node)
         self.location_chars += (
             len(pointer) + len(path) + len(uri) + len(pointer) * len(obj)
         )
-        if len(self.doc.nodes) >= MAX_NODES or self.location_chars > 32 * 2**20:
+        if not self.doc.unlimited and (
+            len(self.doc.nodes) >= MAX_NODES or self.location_chars > 32 * 2**20
+        ):
             raise ValueError(
                 f"schema exceeds {MAX_NODES} nodes or 32 Mi characters of locations"
             )
@@ -142,7 +147,7 @@ class Builder:
             field = f"{path}.{label}" if key == "properties" else f"{path} / {key}"
             if key != "properties" and label != key:
                 field += f" / {label}"
-            subnode = self.visit(
+            subnode = yield self.visit(
                 source,
                 retrieval,
                 child,
@@ -157,12 +162,12 @@ class Builder:
             node.groups.setdefault(key, []).append(subnode)
         # One prose entry may be reused by many nodes.
         self.render_chars += sum(len(note.meaning) for note in node.notes)
-        if self.render_chars > 32 * 2**20:
+        if not self.doc.unlimited and self.render_chars > 32 * 2**20:
             raise ValueError("explanations exceed 32 Mi characters")
         return node
 
     def build(self, schema_path):
-        if len(self.options.register) >= MAX_RESOURCES:
+        if not self.doc.unlimited and len(self.options.register) >= MAX_RESOURCES:
             raise ValueError(f"at most {MAX_RESOURCES - 1} registrations")
         tracing = self.options.instance is not None
         if tracing and len(self.options.entries) > 1:
@@ -185,16 +190,18 @@ class Builder:
                 raise ValueError(  # noqa: TRY004 - invalid file contents, not a caller type error
                     f"{path}: expected a JSON Schema object or boolean, not instance data"
                 )
-            root = self.visit(
-                path,
-                uri,
-                value,
-                path.name,
-                "$",
-                "",
-                "",
-                uri,
-                dialect_uri(self.fallback),
+            root = drive(
+                self.visit(
+                    path,
+                    uri,
+                    value,
+                    path.name,
+                    "$",
+                    "",
+                    "",
+                    uri,
+                    dialect_uri(self.fallback),
+                )
             )
             self.doc.roots.append(root)
             seen[path] = root

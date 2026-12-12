@@ -13,7 +13,11 @@ JVH uses its own resolved schema model and discovery results. It does not need
 an editor, live validator or network connection. The viewer is read-only.
 
 - Python packages the graph, original source lines and existing documentation
-  in two compressed sections. The documentation loads on first use.
+  in compressed sections. The documentation loads on first use.
+  With `--unlimited`, `chapters.ts` searches the shared graph index and loads
+  256 linked cards at a time. Raw resource JSON is inflated as text on first
+  expansion. Source ranges use 500,000 lines per scroll container to keep
+  line numbers reachable within browser height limits.
 - `tree.ts` groups wide branches, uses reference shortcuts and finds possible
   cycles with strongly connected components. These include possible dynamic
   targets across contexts. A cycle marker does not predict instance evaluation.

@@ -4,6 +4,8 @@ from pathlib import Path
 
 import simplejson
 
+from . import deepjson
+
 MAX_BYTES = 8 * 2**20
 MAX_DEPTH = 64
 MAX_RESOURCES = 1024
@@ -44,9 +46,11 @@ class Inputs:
             raise ValueError(f"expected a regular file: {path}")
         self.document.sources.append(path)
         with path.open("rb") as stream:
-            data = stream.read(MAX_BYTES + 1)
+            data = stream.read(-1 if self.document.unlimited else MAX_BYTES + 1)
         self.total += len(data)
-        if len(data) > MAX_BYTES or self.total > 4 * MAX_BYTES:
+        if not self.document.unlimited and (
+            len(data) > MAX_BYTES or self.total > 4 * MAX_BYTES
+        ):
             raise ValueError(
                 f"{path}: size limit exceeded (8 MiB per file, 32 MiB total)"
             )
@@ -54,6 +58,8 @@ class Inputs:
             text = data.decode("utf-8-sig")
             if retain:
                 self.document.source_text[path] = text
+            if self.document.unlimited:
+                return deepjson.loads(text)
             value = simplejson.loads(
                 text,
                 object_pairs_hook=unique_object,

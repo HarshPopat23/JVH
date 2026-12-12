@@ -60,7 +60,9 @@ def select(index, scope, ref):
 
 
 def demonstrate(index, cases):
-    if not isinstance(cases, list) or len(cases) > 64:
+    if not isinstance(cases, list):
+        raise ValueError("--contexts expects an array of paths")  # noqa: TRY004 - invalid input file
+    if not index.doc.unlimited and len(cases) > 64:
         raise ValueError("--contexts expects an array of at most 64 paths")
     for i, case in enumerate(cases):
         if (
@@ -70,11 +72,11 @@ def demonstrate(index, cases):
                 for k in ("entry", "label", "target")
             )
             or not isinstance(case.get("steps"), list)
-            or len(case["steps"]) > 64
+            or (not index.doc.unlimited and len(case["steps"]) > 64)
             or not all(isinstance(s, str) for s in case["steps"])
         ):
             raise ValueError(
-                f"invalid context {i}: expected label, entry, up to 64 steps and target"
+                f"invalid context {i}: expected label, entry, steps and target"
             )
         try:
             current = index.resource(case["entry"])

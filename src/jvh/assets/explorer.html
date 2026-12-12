@@ -8,43 +8,10 @@
 <style>{% include 'explorer.css' %}</style>
 </head>
 <body>
-<header>
-<div class="brand"><span>{•}</span> JVH</div>
-<div class="filename" title="{{ title }}">{{ title }}</div>
-<nav aria-label="View">
-<button id="docs">Documentation</button><button id="graph" aria-pressed="true">Graph</button><button id="scope">Dynamic scope</button>
-</nav>
-<button id="theme" aria-label="Toggle dark mode" title="Toggle theme">☾</button>
-</header>
-<div id="loading" role="status">Loading schema… <noscript>Use the default JVH output for documentation without JavaScript.</noscript></div>
-<main hidden>
-<div id="bar">
-<div id="find">
-<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M13 13L18 18"/></svg>
-<input type="search" id="query" aria-label="Search schema" placeholder="Find a field, path or keyword"><kbd>/</kbd>
-<div id="results" hidden></div>
-</div>
-<select id="resource" aria-label="Jump to resource"></select>
-<select id="context" aria-label="Choose dynamic context" hidden></select>
-<button id="home">Root</button>
-<span id="count"></span>
-<button id="panel" aria-pressed="true">Inspector</button>
-</div>
-<section id="work">
-<div id="board" tabindex="0" role="region" aria-label="Schema graph. Drag to pan. Use arrow keys to pan, plus and minus to zoom.">
-<canvas id="arrows"></canvas><canvas id="gpu"></canvas>
-<div id="cards"></div>
-<div id="legend"><span>Structure</span><span>Reference</span><span>Dynamic</span><span>Cycle</span></div>
-<div id="tools"><button id="minus" aria-label="Zoom out">−</button><button id="zoom" title="Reset zoom to 100%">100%</button><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit</button></div>
-<canvas id="map" aria-label="Minimap. Click to pan." width="320" height="196"></canvas>
-</div>
-<aside id="inspect" aria-label="Node inspector"></aside>
-</section>
-</main>
-<iframe hidden id="reader" title="JVH documentation"></iframe>
+<div id="app"><div role="status">Loading schema… <noscript>Use the default JVH output for documentation without JavaScript.</noscript></div></div>
 <script id="data" type="application/octet-stream">{{ data }}</script>
 <script id="book" type="application/octet-stream">{{ documentation }}</script>
 <script id="worker" type="text/plain">{% include 'layout.js' %}</script>
-<script>{% include 'app.js' %}</script>
+<script>{{ script|safe }}</script>
 </body>
 </html>

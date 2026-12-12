@@ -22,9 +22,29 @@ an editor, live validator or network connection. The viewer is read-only.
 - `board.ts` and `surface.ts` draw visible cards and arrows, omit text at
   overview zoom and provide a minimap. Labels and buttons remain DOM controls
   at reading zoom. The browser holds the full graph index in memory.
-- `app.ts` connects search, the inspector and the book. Each scope view
+- `app.tsx` owns selection, active scope and pane visibility. `workspace.ts`
+  indexes nodes, resources and searchable text once. Each scope view
   reconstructs one path from shared prefixes. Applicator steps within
   a resource are implicit. Only the Python resolver chooses targets.
+
+## TypeScript interface
+
+Studio uses React state to connect its editor, graph and details popup.
+JVH uses the following component boundaries in `frontend/components`.
+
+| Component | Responsibility |
+| --- | --- |
+| `NavigationBar.tsx` | Views, fullscreen, theme and search with forward and backward navigation. |
+| `SourcePane.tsx` | Resizable, syntax-highlighted JSON with line numbers. Only visible lines and a small buffer mount. A line links to its innermost schema. When sibling schemas share a line, the last one in document order wins. Use search to select an exact path. |
+| `GraphView.tsx` | Resource and context selectors, controls and stable canvas layers. The renderer draws directly while panning, outside React's render cycle. PNG export uses the visible viewport to bound memory use. |
+| `NodeDetails.tsx` | Reference decisions, ordered paths, keyword explanations, parent and child navigation. |
+| `Documentation.tsx` | Loads the original HTML on demand and keeps links and search inside its frame. |
+| `CopyButton.tsx` | Copy the file or schema URI through the browser clipboard API. |
+
+The standalone documentation uses `search.ts` and keeps the original
+serverless HTML template so the document can still be read without JavaScript.
+The interactive HTML template is a mount point plus the embedded payload,
+stylesheet and bundles. JSX handles text escaping for schema values.
 
 ## Rebuild the bundled scripts
 
@@ -35,8 +55,10 @@ npm ci
 npm run build
 ```
 
-Commit the TypeScript sources and both generated files in `src/jvh/assets`
-(`app.js` and `layout.js`). Python installations use the bundled scripts.
+Commit the TypeScript sources and all three generated files in
+`src/jvh/assets` (`app.js`, `layout.js` and `search.js`). The build includes
+React and icon licenses in the explorer bundle. Python installations use
+the bundled scripts.
 
 ## Optional browser check
 
@@ -51,7 +73,8 @@ python frontend/smoke.py schema-doc.html
 ```
 
 Pass `--chromium PATH` to use an installed Chromium executable. The script
-checks WebGL 2 and the 2D fallback, navigation, source lines, cycle markers,
+checks WebGL 2 and the 2D fallback, resizing, PNG download, mobile layout,
+bidirectional source navigation, cycle markers,
 six contexts, four targets and the embedded documentation. It reports time
 to first visible cards and a 60-frame keyboard pan on the initial graph.
 Timings depend on the machine and browser. The test does not expand every

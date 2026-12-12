@@ -137,5 +137,11 @@ def packed(text):
 def render_explorer(env, doc, page):
     payload = json.dumps(graph_data(doc), separators=(",", ":"), ensure_ascii=False)
     return env.get_template("explorer.html").render(
-        title=doc.roots[0].name, data=packed(payload), documentation=packed(page)
+        title=doc.roots[0].name,
+        data=packed(payload),
+        documentation=packed(page),
+        # Bundled JS can contain Jinja delimiters. Only insert our static asset as code.
+        script=env.loader.get_source(env, "app.js")[0].replace(
+            "</script", r"<\/script"
+        ),
     )

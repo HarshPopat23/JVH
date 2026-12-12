@@ -33,6 +33,23 @@ def check(browser, fallback, html):
     print(f"{renderer} first cards in {perf_counter() - start:.2f}s")
     assert 1 < loc(".card").count() < 30
     assert loc("#resource option").count() == 424
+    assert "17,076 dynamic sites" in loc("#graphView .status").inner_text()
+    assert 10 < loc("#source .line").count() < 100
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    before = loc("#sourcePane").bounding_box()["width"]
+    loc("#splitter").press("ArrowRight")
+    assert loc("#sourcePane").bounding_box()["width"] > before
+    loc("#splitter").dblclick()
+    page.get_by_label("Hide source").click()
+    assert not loc("#sourcePane").count()
+    page.get_by_label("Show source").click()
+    loc("#source").wait_for()
+    loc("#fit").click()
+    with page.expect_download() as item:
+        loc("#export").click()
+    assert item.value.suggested_filename == "jvh-graph.png"
+    png = item.value.path().read_bytes()
+    assert png.startswith(b"\x89PNG") and len(png) > 10000
     fps = page.evaluate("""async () => {
         const board = document.querySelector('#board')
         const frame = () => new Promise(requestAnimationFrame)
@@ -61,7 +78,13 @@ def check(browser, fallback, html):
     assert "pipeline" in loc("#inspect .crumb").inner_text()
     loc("#query").fill("stage-orders-intake.owner")
     page.keyboard.press("Enter")
-    loc("#inspect summary").filter(has_text="L2056–2059").click()
+    assert "L2056–2059" in loc("#inspect .location").inner_text()
+    page.get_by_role("button", name="Select line 2061", exact=True).click()
+    loc("#panel").click()
+    assert loc("#inspect h2").inner_text() == "version"
+    page.get_by_role("button", name="Select line 2057", exact=True).click()
+    loc("#panel").click()
+    assert loc("#inspect h2").inner_text() == "owner"
     loc("#source .selected").first.wait_for()
     assert "../core#actor" in loc("#source").inner_text()
     loc("#inspect button").filter(has_text="Explore 6 contexts").click()
@@ -72,7 +95,7 @@ def check(browser, fallback, html):
         targets.add(loc("#inspect h3 + button").inner_text())
     assert len(targets) == 4, targets
     loc("#inspect summary").filter(has_text="Active bindings").click()
-    assert "actor" in loc("#inspect details[open]").inner_text()
+    loc("#inspect details[open] button").filter(has_text="actor →").first.wait_for()
     loc("#inspect h3 + button").click()
     assert "locked#/$defs/actor" in loc("#inspect .crumb").inner_text()
     loc("#query").fill("stage-orders-intake.next")
@@ -84,9 +107,9 @@ def check(browser, fallback, html):
     if not fallback:
         start = perf_counter()
         loc("#docs").click()
-        frame = page.frame_locator("#reader")
         loc("#loading").wait_for(state="hidden")
         print(f"Documentation opened in {perf_counter() - start:.2f}s")
+        frame = page.frames[1]
         frame.locator("article").first.wait_for()
         frame.locator("#search").fill("stage-orders-intake.owner")
         frame.locator("#search").press("Enter")
@@ -97,6 +120,12 @@ def check(browser, fallback, html):
         loc(".card").first.wait_for()
     loc("#home").click()
     page.set_viewport_size({"width": 390, "height": 800})
+    loc("#query").fill("stage-orders-intake.owner")
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    page.keyboard.press("Enter")
+    loc("#inspect .location").click()
+    assert not loc("#inspect").count()
+    assert loc("#source .selected").count() == 4
     if loc("#inspect").is_visible():
         loc("#panel").click()
     loc("#fit").click()

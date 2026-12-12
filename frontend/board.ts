@@ -35,6 +35,7 @@ export function board(onPick: (id: number) => void) {
     mx = 0,
     my = 0,
     frame = 0;
+  let hovered = -1;
   const elements = new Map<number, HTMLDivElement>();
   const paint = () => {
     if (!frame) frame = requestAnimationFrame(draw);
@@ -43,7 +44,9 @@ export function board(onPick: (id: number) => void) {
     getComputedStyle(host)
       .getPropertyValue("--" + name)
       .trim();
+  let fitted = false;
   function fit() {
+    fitted = true;
     z = Math.max(0.005, Math.min(1.1, (width - 54) / bw, (height - 150) / bh));
     x = (width - bw * z) / 2;
     y = (height - bh * z) / 2 - 12;
@@ -52,12 +55,14 @@ export function board(onPick: (id: number) => void) {
   function center(id: number) {
     const b = boxes.find((v) => v.id === id);
     if (!b) return;
+    fitted = false;
     z = Math.max(0.85, z);
     x = width / 2 - (b.x + W / 2) * z;
     y = height / 2 - (b.y + H / 2) * z;
     paint();
   }
   function zoom(value: number, cx = width / 2, cy = height / 2) {
+    fitted = false;
     const next = Math.min(2, Math.max(0.005, value));
     x = cx + ((x - cx) * next) / z;
     y = cy + ((y - cy) * next) / z;
@@ -102,6 +107,15 @@ export function board(onPick: (id: number) => void) {
     const card = cards[id],
       el = document.createElement("div");
     el.className = "card";
+    el.dataset.edge = card.edge;
+    el.onpointerenter = () => {
+      hovered = id;
+      paint();
+    };
+    el.onpointerleave = () => {
+      hovered = -1;
+      paint();
+    };
     el.style.width = W + "px";
     el.style.height = H + "px";
     const button = document.createElement("button");
@@ -167,8 +181,10 @@ export function board(onPick: (id: number) => void) {
           Math.max(ay, by) > 0 &&
           Math.min(ay, by) < height
         ) {
-          ctx.strokeStyle = ctx.fillStyle = colors[card.edge];
-          ctx.lineWidth = selected || card.edge !== "structure" ? 2 : 1.3;
+          const hot = hovered === b.id || hovered === p.id || selected;
+          ctx.strokeStyle = ctx.fillStyle =
+            hot && card.edge === "structure" ? accent : colors[card.edge];
+          ctx.lineWidth = hot || card.edge !== "structure" ? 2 : 1.3;
           ctx.setLineDash(card.edge === "cycle" ? [5, 4] : []);
           const mid = (ax + sx) / 2;
           ctx.beginPath();
@@ -192,7 +208,7 @@ export function board(onPick: (id: number) => void) {
         fill: selected || matched ? wash : panel,
         stripe: selected ? accent : colors[card.edge],
       });
-      if (z < 0.34) continue;
+      if (z < 0.3) continue;
       visible.add(b.id);
       const el = elements.get(b.id) || cardElement(b.id);
       el.style.transform =
@@ -227,8 +243,12 @@ export function board(onPick: (id: number) => void) {
     );
     zoomButton.textContent = Math.round(z * 100) + "%";
   }
-  new ResizeObserver(() => {
+  const resize = new ResizeObserver(() => {
     if (!host.clientWidth || !host.clientHeight) return;
+    if (width > 1) {
+      x += (host.clientWidth - width) / 2;
+      y += (host.clientHeight - height) / 2;
+    }
     width = host.clientWidth;
     height = host.clientHeight;
     const dpr = Math.min(2, devicePixelRatio);
@@ -237,8 +257,10 @@ export function board(onPick: (id: number) => void) {
       c.height = height * dpr;
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (fitted) fit();
     paint();
-  }).observe(host);
+  });
+  resize.observe(host);
   host.onwheel = (e) => {
     e.preventDefault();
     const r = host.getBoundingClientRect();
@@ -256,6 +278,7 @@ export function board(onPick: (id: number) => void) {
   };
   host.onpointermove = (e) => {
     if (drag) {
+      fitted = false;
       x = e.clientX - drag[0];
       y = e.clientY - drag[1];
       paint();
@@ -265,7 +288,7 @@ export function board(onPick: (id: number) => void) {
     drag = undefined;
   };
   host.onclick = (e) => {
-    if (z >= 0.34 || e.target !== host) return;
+    if (z >= 0.3 || e.target !== host) return;
     const b = boxes.find(
       (b) =>
         Math.abs((e.offsetX - x) / z - b.x - W / 2) < W / 2 &&
@@ -278,12 +301,14 @@ export function board(onPick: (id: number) => void) {
     if (e.key === "-") zoom(z / 1.2);
     if (e.key.startsWith("Arrow")) {
       e.preventDefault();
+      fitted = false;
       x += e.key === "ArrowLeft" ? 60 : e.key === "ArrowRight" ? -60 : 0;
       y += e.key === "ArrowUp" ? 60 : e.key === "ArrowDown" ? -60 : 0;
       paint();
     }
   };
   map.onclick = (e) => {
+    fitted = false;
     x = width / 2 - (((e.offsetX * 320) / map.clientWidth - mx) * z) / scale;
     y = height / 2 - (((e.offsetY * 196) / map.clientHeight - my) * z) / scale;
     paint();
@@ -292,7 +317,76 @@ export function board(onPick: (id: number) => void) {
   document.getElementById("plus")!.onclick = () => zoom(z * 1.25);
   document.getElementById("minus")!.onclick = () => zoom(z / 1.25);
   zoomButton.onclick = () => zoom(1);
+  // Composite both backing canvases and the visible DOM labels at native
+  // resolution. Avoid allocating a bitmap the size of the entire schema.
+  function exportPNG() {
+    cancelAnimationFrame(frame);
+    draw();
+    const out = document.createElement("canvas");
+    out.width = canvas.width;
+    out.height = canvas.height;
+    const c = out.getContext("2d")!;
+    c.fillStyle = color("bg");
+    c.fillRect(0, 0, out.width, out.height);
+    c.drawImage(arrows, 0, 0);
+    c.drawImage(canvas, 0, 0);
+    const bounds = host.getBoundingClientRect();
+    c.scale(out.width / width, out.height / height);
+    for (const el of elements.values()) {
+      for (const node of el.querySelectorAll<HTMLElement>("b,small,.toggle")) {
+        const r = node.getBoundingClientRect(),
+          style = getComputedStyle(node);
+        c.font =
+          style.fontWeight +
+          " " +
+          parseFloat(style.fontSize) * z +
+          "px " +
+          style.fontFamily;
+        c.fillStyle = style.color;
+        c.textBaseline = "middle";
+        let text = node.textContent!;
+        if (
+          node.scrollWidth > node.clientWidth &&
+          c.measureText(text).width > r.width
+        ) {
+          let lo = 0,
+            hi = text.length;
+          while (hi - lo > 1) {
+            const mid = (lo + hi) >> 1;
+            if (c.measureText(text.slice(0, mid) + "…").width <= r.width)
+              lo = mid;
+            else hi = mid;
+          }
+          text = text.slice(0, lo) + "…";
+        }
+        c.fillText(
+          text,
+          r.left -
+            bounds.left +
+            (node.classList.contains("toggle")
+              ? (r.width - c.measureText(text).width) / 2
+              : 0),
+          r.top - bounds.top + r.height / 2,
+        );
+      }
+    }
+    out.toBlob((blob) => {
+      if (!blob) return;
+      const a = document.createElement("a");
+      a.download = "jvh-graph.png";
+      a.href = URL.createObjectURL(blob);
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    });
+  }
   return {
+    exportPNG,
+    destroy() {
+      cancelAnimationFrame(frame);
+      resize.disconnect();
+      worker?.terminate();
+      URL.revokeObjectURL(workerURL);
+    },
     paint,
     fit,
     select(id: number) {
@@ -300,6 +394,7 @@ export function board(onPick: (id: number) => void) {
       paint();
     },
     show(list: Card[], start: number, open: Set<number>, focus = -1) {
+      hovered = -1;
       elements.clear();
       layer.replaceChildren();
       boxes = [];

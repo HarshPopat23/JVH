@@ -70,8 +70,12 @@ python -m jvh doc .\stress\large.schema.json --all --strict -o .\schema-doc.html
    ends at a shortcut to its initial target. Follow it to jump there. Dashed
    arrows mark potential cycles in the combined reference graph.
 2. Press **/** and search for `stage-orders-intake.owner`. Use the arrow keys
-   to choose a match and Enter to reveal it. Open the source section in the
-   inspector to see lines 2056–2059.
+   to choose a match and Enter to reveal it. Press Enter again for the next
+   result or Shift+Enter for the previous one. The JSON pane follows the
+   selection and highlights lines 2056–2059. Click line 2061 to jump to
+   `version`, then click line 2057 to return to `owner` and open **Inspector**.
+   Drag the divider to resize the pane, or use the left and right arrow keys
+   while the divider has focus.
 3. Click **Explore 6 contexts**. In **Dynamic scope**, switch paths to compare
    the selected target, active bindings and ordered steps. The owner can resolve
    to core, audit, strict or locked. A plain anchor such as the one at
@@ -82,6 +86,12 @@ python -m jvh doc .\stress\large.schema.json --all --strict -o .\schema-doc.html
    overview and **Root** to reset. Click **View docs** to open the selected
    field in the original documentation. Its first load can take longer on
    large schemas.
+5. Use **Export** to save the visible graph as a PNG. Fit the graph first
+   to include all expanded branches. Toggle fullscreen or switch themes in
+   the top bar. On small screens, the source pane sits below the graph.
+
+The source is read-only. To change the schema, edit the input file and rerun
+the command. Installing JVH from Python requires no Node.js setup.
 
 The explorer needs JavaScript, Web Workers and `DecompressionStream` in a
 modern browser. It uses WebGL 2 with a Canvas 2D fallback. All schema files,

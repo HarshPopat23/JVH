@@ -8,7 +8,7 @@ access to build or view documentation.
 
 Run in a virtual environment from the project directory. Install the source
 with `python -m pip install -e .` or install a built wheel with
-`python -m pip install path/to/jvh-0.1.0-py3-none-any.whl`.
+`python -m pip install path/to/jvh-0.2.0-py3-none-any.whl`.
 
 **PowerShell**
 
@@ -35,6 +35,7 @@ expandable sections, reference links and raw JSON work without JavaScript.
 | `--dialect VALUE` | Fallback for undeclared files. Use `7`, `2019-09`, `2020-12` (default), or a dialect URI. Declared dialects take priority. |
 | `--register URI=PATH` | Repeat to supply local files, including metaschemas. Quote the whole argument if it contains spaces. Use an absolute retrieval URI without a fragment. |
 | `--keywords PATH` | JSON object mapping custom names to plain descriptions, e.g. `{"x-owner":"Team responsible for this field."}`. No imported code or custom assertion evaluation. |
+| `--graph`, `--all` | Open the interactive graph with Documentation and Dynamic scope tabs. Both flags produce the same offline HTML. |
 | `--auto-contexts` | Discover reachable dynamic scopes for Draft 2020-12. |
 | `--entry URI` | Choose a resource as a starting point. Repeat for multiple entries. Implies automatic discovery. |
 | `--contexts PATH` | Show verified paths to particular 2020-12 dynamic reference sites. |
@@ -52,6 +53,40 @@ An object containing only unfamiliar keys may be data. JVH warns when it sees
 no familiar schema keywords or extension prefixes. Pass the schema describing
 the data, or set `--dialect` explicitly to confirm an extension-only schema.
 Empty schemas and booleans work directly.
+
+## Explore a schema visually
+
+The default command still produces the standalone documentation above.
+Add `--graph` (or `--all`) for an interactive viewer. Python callers can set
+`Options(graph=True)`. This also enables automatic context discovery for
+Draft 2020-12 inputs. No contexts file is needed.
+
+```powershell
+python -m jvh doc .\stress\large.schema.json --all --strict -o .\schema-doc.html --open
+```
+
+1. In **Graph**, use **+** on a card to expand it. Click a field to inspect
+   its constraints, keyword explanations and source lines. A reference arrow
+   ends at a shortcut to its initial target. Follow it to jump there. Dashed
+   arrows mark potential cycles in the combined reference graph.
+2. Press **/** and search for `stage-orders-intake.owner`. Use the arrow keys
+   to choose a match and Enter to reveal it. Open the source section in the
+   inspector to see lines 2056–2059.
+3. Click **Explore 6 contexts**. In **Dynamic scope**, switch paths to compare
+   the selected target, active bindings and ordered steps. The owner can resolve
+   to core, audit, strict or locked. A plain anchor such as the one at
+   `stage-orders-intake.version` stays fixed. The tab is disabled when no
+   reachable dynamic reference has a resolved context.
+4. Drag empty space or use the arrow keys to pan. Zoom with the wheel or
+   **+** and **−** controls. Use the minimap to move around, **Fit** for an
+   overview and **Root** to reset. Click **View docs** to open the selected
+   field in the original documentation. Its first load can take longer on
+   large schemas.
+
+The explorer needs JavaScript, Web Workers and `DecompressionStream` in a
+modern browser. It uses WebGL 2 with a Canvas 2D fallback. All schema files,
+source lines and documentation are embedded in the output. Review the file
+before sharing. The same input and discovery limits apply to both formats.
 
 ## Discover dynamic contexts
 
@@ -182,8 +217,9 @@ and 64 manually supplied contexts with up to 64 steps each.
 
 ## Development
 
-For a larger example, run the [dynamic reference stress test](stress/README.md)
-to check 2,152 dynamic reference sites and 64 scope paths.
+See the [stress fixtures](stress/README.md) for manual and automatic context
+checks and the [explorer guide](frontend/README.md) for the optional browser
+test and frontend build.
 
 ```sh
 python -m pip install -e ".[test]"

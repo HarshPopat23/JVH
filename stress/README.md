@@ -63,3 +63,18 @@ python -m pip install -e ".[test]"
 python .\stress\large.py
 python .\stress\check_large.py
 ```
+
+### Interactive exploration
+
+From the repository root, generate the same 114,778-line example as a single
+interactive HTML file with automatic discovery.
+
+```powershell
+python -m jvh doc .\stress\large.schema.json --all --strict -o .\schema-doc.html --open
+```
+
+Search for `stage-orders-intake.owner` and compare its six paths in **Dynamic
+scope**. Search for `stage-orders-intake.next` in **Graph** to follow a cycle.
+Run `python stress/check_large.py` to replay all 102,456 selections against
+the independent resolver. See the [browser check](../frontend/README.md)
+to exercise the UI offline.

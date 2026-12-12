@@ -1,0 +1,12 @@
+{
+  "name": "jvh-explorer",
+  "private": true,
+  "scripts": {
+    "build": "tsc --noEmit && esbuild app.ts layout.ts --bundle --target=es2020 --outdir=../src/jvh/assets --minify"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "esbuild": "0.25.12",
+    "prettier": "3.6.2"
+  }
+}

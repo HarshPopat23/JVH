@@ -15,6 +15,7 @@ class Options:
     keywords: Path | str | None = None
     auto_contexts: bool = False
     entries: Sequence[str] = ()
+    graph: bool = False
 
 
 @dataclass
@@ -116,3 +117,4 @@ class Document:
     nodes: list[Node] = field(default_factory=list)
     diagnostics: list[str] = field(default_factory=list)
     discovery: Discovery | None = None
+    source_text: dict[Path, str] = field(default_factory=dict)

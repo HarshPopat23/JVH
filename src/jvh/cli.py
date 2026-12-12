@@ -45,6 +45,12 @@ def main(argv=None):
     )
     doc.add_argument("schema", type=Path)
     doc.add_argument(
+        "--graph",
+        "--all",
+        action="store_true",
+        help="add the offline graph, inspector and dynamic scope views (automatic discovery for Draft 2020-12)",
+    )
+    doc.add_argument(
         "-o",
         "--output",
         type=Path,
@@ -94,6 +100,7 @@ def main(argv=None):
             args.keywords,
             auto_contexts=args.auto_contexts,
             entries=args.entry,
+            graph=args.graph,
         )
         document = build_document(args.schema, options=options)
         if result := document.discovery:

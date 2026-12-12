@@ -38,7 +38,7 @@ class Inputs:
         self.document = document
         self.total = 0
 
-    def read(self, filename):
+    def read(self, filename, *, retain=False):
         path = Path(filename).resolve(strict=True)
         if not path.is_file():
             raise ValueError(f"expected a regular file: {path}")
@@ -51,8 +51,11 @@ class Inputs:
                 f"{path}: size limit exceeded (8 MiB per file, 32 MiB total)"
             )
         try:
+            text = data.decode("utf-8-sig")
+            if retain:
+                self.document.source_text[path] = text
             value = simplejson.loads(
-                data.decode("utf-8-sig"),
+                text,
                 object_pairs_hook=unique_object,
                 use_decimal=True,
                 allow_nan=False,

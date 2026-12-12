@@ -176,7 +176,7 @@ class Builder:
             if path in seen:
                 self.index.bind(self.index.resources, uri, seen[path])
                 continue
-            value = self.inputs.read(path)
+            value = self.inputs.read(path, retain=self.options.graph)
             if not isinstance(value, (dict, bool)):
                 raise ValueError(  # noqa: TRY004 - invalid file contents, not a caller type error
                     f"{path}: expected a JSON Schema object or boolean, not instance data"
@@ -195,7 +195,11 @@ class Builder:
             self.doc.roots.append(root)
             seen[path] = root
         self.index.link()
-        if self.options.auto_contexts or self.options.entries:
+        if (
+            self.options.auto_contexts
+            or self.options.entries
+            or (self.options.graph and self.doc.roots[0].dialect == D20)
+        ):
             from .discovery import discover
 
             discover(self.index, self.options.entries)

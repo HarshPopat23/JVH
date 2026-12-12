@@ -29,3 +29,37 @@ The 64 paths demonstrate selected traversals. They do not enumerate all paths or
 ## Instance samples
 
 The root uses the locked profile. valid.json passes. invalid.json removes the ticket from the first child. Both files are instance data for a Draft 2020-12 validator. Pass workflow.schema.json to JVH. The check script verifies the documentation model only.
+
+## Automatic discovery on 114,778 lines
+
+From the **repository root**, use the installed CLI. This example needs no sidecar.
+
+```powershell
+python -m jvh doc .\stress\large.schema.json --auto-contexts --strict -o .\schema-doc.html --open
+```
+
+The generated HTML is about 65 MB. Search for `stage-orders-intake.owner` and
+expand the possible targets. Six scopes reach that site. The base and audit
+profiles each retain two regional bindings. The strict and locked profiles
+override region earlier, so their east and west paths converge. The owner
+contracts are core, audit, strict and locked.
+
+| Metric | Expected |
+| --- | ---: |
+| Embedded resources including the root | 424 |
+| Schema nodes | 30,115 |
+| Distinct reachable states | 180,487 |
+| Dynamic reference sites | 17,076 |
+| Selections across contexts | 102,456 |
+
+To reproduce the fixture and independently check the selections, install the
+test dependencies. The generator expands the original 52 stages across eight
+domains, routes them through two zones and connects them in a 416-stage ring.
+It reads only `workflow.schema.json`. The check validates the generated schema
+against Draft 2020-12, then replays paths with an offline `referencing.Registry`.
+
+```powershell
+python -m pip install -e ".[test]"
+python .\stress\large.py
+python .\stress\check_large.py
+```

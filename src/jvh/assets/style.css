@@ -495,3 +495,18 @@ pre {
     gap: 6px;
   }
 }
+.hop,
+.choices div {
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+  font-size: 14px;
+}
+.hop:target {
+  background: white;
+  outline: 2px solid var(--accent);
+}
+.choices summary,
+#discovery summary {
+  font-weight: 600;
+  padding: 8px 0;
+}

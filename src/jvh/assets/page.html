@@ -11,6 +11,18 @@
 {% macro target(node) -%}
 <a href="#{{ node.id }}">{{ node.uri }}#{{ node.relative }}</a>
 {%- endmacro %}
+{% macro automatic(ref) %}
+{% if ref.selections %}
+<details class="choices">
+<summary>{{ ref.selections|length }} discovered context{{ 's' if ref.selections|length != 1 }} · possible targets</summary>
+{% for selected, paths in by_target(ref).items() %}
+<div>{{ target(selected) }}<br>
+{% for route in paths %}<a href="#route-{{ route.number }}">Path {{ route.number }}</a>{{ " · " if not loop.last }}{% endfor %}
+</div>
+{% endfor %}
+</details>
+{% elif ref.initial %}<p>No path found from the selected entries.</p>{% endif %}
+{% endmacro %}
 {% macro raw(node) -%}
 <a class="raw" href="#{{ node.raw_id }}">Raw schema <span aria-hidden="true">↗︎</span></a>
 {%- endmacro %}
@@ -55,6 +67,7 @@
 <dt>Initial target</dt><dd>{% if ref.initial %}{{ target(ref.initial) }}{% else %}<span class="warn">Unresolved · {{ ref.error }}</span>{% endif %}</dd></dl>
 {% if ref.dynamic %}<p>Context dependent · the outermost matching dynamic anchor in scope can replace the initial target.</p>
 {% elif ref.key == '$dynamicRef' and ref.initial %}<p>Static target · this fragment does not identify a dynamic anchor.</p>{% endif %}
+{% if doc.discovery and ref.key == '$dynamicRef' %}{{ automatic(ref) }}{% endif %}
 </section>
 {% endfor %}
 {% for c in n.contexts %}
@@ -97,6 +110,7 @@ JVH <span>Schema docs</span></a>
 </div>
 <nav aria-label="Documentation">
 <a href="#overview">Overview</a>
+{% if doc.discovery %}<a href="#discovery">Dynamic contexts</a>{% endif %}
 <a href="#resources">Resources <span class="count">{{ doc.resources|length }}</span></a>
 <a href="#diagnostics">Diagnostics <span class="count">{{ doc.diagnostics|length }}</span></a>
 </nav>
@@ -113,6 +127,33 @@ JVH <span>Schema docs</span></a>
 <main id="overview">
 <header><span>Schema <b>/</b> {{ root.name }}</span>{{ raw(root) }}</header>
 {% if doc.diagnostics %}<a class="alert" href="#diagnostics">{{ doc.diagnostics|length }} diagnostic(s) · Review partial coverage ↓</a>{% endif %}
+{% set auto = doc.discovery %}
+{% if auto %}
+<section id="discovery" class="demo" tabindex="-1">
+<h2>Dynamic contexts · {{ 'complete' if auto.complete else 'incomplete' }}</h2>
+<p>{{ auto.sites }} reachable sites · {{ auto.selections }} selections · {{ auto.states }} states</p>
+<p>Possible schema paths only. Equivalent scopes share a representative path. Instance values determine which branches actually run.</p>
+{% for route in auto.routes if not route.previous %}Entry {{ target(route.target) }}<br>{% endfor %}
+<details><summary>Reference paths</summary>
+{% for route in auto.routes %}
+<div id="route-{{ route.number }}" tabindex="-1" class="hop">
+<strong>Path {{ route.number }}</strong> · <a href="#scope-{{ route.scope }}">Scope {{ route.scope }}</a>
+{% if route.previous %}<br>From <a href="#route-{{ route.previous.number }}">path {{ route.previous.number }}</a> via {{ target(route.source) }} <code>{{ route.keyword }}</code>{% endif %}
+<br>Entered {{ target(route.target) }}
+</div>
+{% endfor %}
+</details>
+<details><summary>Active bindings by scope</summary>
+{% for number, bindings in auto.scopes.items() %}
+<div id="scope-{{ number }}" tabindex="-1" class="hop">
+<strong>Scope {{ number }}</strong>
+{% for name, binding in bindings.items() %}<br><code>{{ name }}</code> → {{ target(binding) if binding else 'Ambiguous' }}
+{% else %}<p>No active overrides.</p>{% endfor %}
+</div>
+{% endfor %}
+</details>
+</section>
+{% endif %}
 {% for node in doc.roots %}{{ card(node,true) }}{% endfor %}
 <section id="diagnostics"><h2>Diagnostics</h2>
 {% if doc.diagnostics %}<ul>{% for item in doc.diagnostics %}<li class="warn">{{ item }}</li>{% endfor %}</ul>

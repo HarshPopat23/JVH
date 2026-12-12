@@ -35,6 +35,8 @@ expandable sections, reference links and raw JSON work without JavaScript.
 | `--dialect VALUE` | Fallback for undeclared files. Use `7`, `2019-09`, `2020-12` (default), or a dialect URI. Declared dialects take priority. |
 | `--register URI=PATH` | Repeat to supply local files, including metaschemas. Quote the whole argument if it contains spaces. Use an absolute retrieval URI without a fragment. |
 | `--keywords PATH` | JSON object mapping custom names to plain descriptions, e.g. `{"x-owner":"Team responsible for this field."}`. No imported code or custom assertion evaluation. |
+| `--auto-contexts` | Discover reachable dynamic scopes for Draft 2020-12. |
+| `--entry URI` | Choose a resource as a starting point. Repeat for multiple entries. Implies automatic discovery. |
 | `--contexts PATH` | Show verified paths to particular 2020-12 dynamic reference sites. |
 | `--strict` | Any diagnostic suppresses both writing and opening, preserving any previous output. |
 
@@ -51,7 +53,46 @@ no familiar schema keywords or extension prefixes. Pass the schema describing
 the data, or set `--dialect` explicitly to confirm an extension-only schema.
 Empty schemas and booleans work directly.
 
-## Follow a dynamic reference
+## Discover dynamic contexts
+
+Run the large example from the repository root with JVH installed.
+
+```powershell
+python -m jvh doc .\stress\large.schema.json --auto-contexts --strict -o .\schema-doc.html --open
+```
+
+Search for `stage-orders-intake.owner`, expand **6 discovered contexts** and
+follow a path link to inspect its incoming reference and active scope. Four
+contracts can supply the owner. Several paths select the same contract.
+
+JVH starts at the input root. To compare two independent entries, name them
+explicitly. Registering a file only makes it available for resolution.
+
+```sh
+jvh doc examples/tree.json --register https://example.com/strict-tree=examples/strict-tree.json --entry https://example.com/tree --entry https://example.com/strict-tree --strict --open
+```
+
+The search follows schema applicators, ordinary references and the selected
+targets of dynamic references. It enters embedded resources, skips unused
+definitions, and keeps the outermost binding of each referenced dynamic name.
+A plain anchor or pointer keeps its initial target. A cycle ends when the same
+entry, node and effective bindings recur. The report retains one representative
+path per distinct state. This covers possible paths in the supported schema
+graph. It does not decide which branches are feasible for an instance or
+enumerate repeated walks around a cycle.
+
+Discovery is opt-in and works without a JSON sidecar. JVH marks the search
+incomplete on diagnostics, unsupported resource transitions or exhaustion of
+the 1,000,000-state or 1,000,000 stored-binding budgets. In that case the
+default report still shows the results found so far. Use `--strict` to
+suppress partial output and exit with code 3.
+
+In Python, pass `Options(auto_contexts=True)` or `Options(entries=[...])`.
+Check `document.discovery.complete` and iterate `ref.selections`. Each choice
+contains a `selected` node and a `route`. Follow `route.previous` for earlier
+hops and use `document.discovery.scopes[route.scope]` for its active bindings.
+
+## Demonstrate a supplied reference path
 
 ```sh
 jvh doc examples/tree.json --register https://example.com/strict-tree=examples/strict-tree.json --contexts examples/contexts.json -o tree.html --open
@@ -97,7 +138,7 @@ takes a branch.
 | Draft 7, 2019-09 and 2020-12 | Boolean schemas, local required status, type unions, string and numeric constraints, object and array bounds, patterns, additional properties, contains, compositions, conditionals, examples, defaults, enum, read/write annotations. Parent and branch constraints stay separate. |
 | Draft 7 | Tuple `items`, `additionalItems`, `definitions`, `dependencies`, fragment IDs and ignored siblings of `$ref`. |
 | Draft 2019-09 | Legacy tuples, `$defs`, anchors, adjacent references, dependent and unevaluated rules, contains bounds, deprecation. `$recursiveRef` and `$recursiveAnchor` are display only. |
-| Draft 2020-12 | `prefixItems` and trailing `items`, dependent and unevaluated rules, contains bounds, dynamic references and demonstrated paths. |
+| Draft 2020-12 | `prefixItems` and trailing `items`, dependent and unevaluated rules, contains bounds, automatic dynamic scope discovery and supplied paths. |
 | Partial support | Local explanations describe rules without computing successful branches, evaluated locations or inferred types. Format and content metadata are displayed without checking or decoding values. |
 | Display only | Unknown dialects, unfamiliar keywords and custom vocabularies preserve raw values. JVH never walks example, default, enum or extension payloads as schemas. |
 | Outside scope | Instance validation in the CLI, generated examples, Markdown, data-to-schema inference, remote retrieval, custom validators and execution traces. |
@@ -134,10 +175,10 @@ and `OSError` for filesystem errors. Strict mode and output protection belong
 to the CLI.
 
 Inputs must be UTF-8 JSON with unique keys, finite numbers and valid Unicode.
-Limits are 1 MiB per file, 4 MiB total, depth 64 (root at zero), 127
-registrations, 128 resources, 4,096 schema nodes, 16,384 keywords per node,
-4 Mi characters each for accumulated location and explanation budgets,
-and 64 contexts with up to 64 steps each.
+Limits are 8 MiB per file, 32 MiB total, depth 64 (root at zero), 1,023
+registrations, 1,024 resources, 65,536 schema nodes, 16,384 keywords per node,
+32 Mi characters each for accumulated location and explanation budgets,
+and 64 manually supplied contexts with up to 64 steps each.
 
 ## Development
 

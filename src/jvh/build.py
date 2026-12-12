@@ -83,7 +83,7 @@ class Builder:
                 warn(f"Unknown dialect {dialect}. Display only.")
         elif dialect not in LABELS:
             warn(f"Unknown nested dialect {dialect}. Display only.")
-        if len(obj) > 16384 or len(obj) * len(pointer) > 4 * 2**20:
+        if len(obj) > 16384 or len(obj) * len(pointer) > 32 * 2**20:
             raise ValueError("too many keywords or oversized keyword locations")
         node = Node(
             source,
@@ -105,9 +105,9 @@ class Builder:
         self.location_chars += (
             len(pointer) + len(path) + len(uri) + len(pointer) * len(obj)
         )
-        if len(self.doc.nodes) >= MAX_NODES or self.location_chars > 4 * 2**20:
+        if len(self.doc.nodes) >= MAX_NODES or self.location_chars > 32 * 2**20:
             raise ValueError(
-                f"schema exceeds {MAX_NODES} nodes or 4 Mi characters of locations"
+                f"schema exceeds {MAX_NODES} nodes or 32 Mi characters of locations"
             )
         self.doc.nodes.append(node)
         if not relative and uri in self.index.resources:
@@ -157,8 +157,8 @@ class Builder:
             node.groups.setdefault(key, []).append(subnode)
         # One prose entry may be reused by many nodes.
         self.render_chars += sum(len(note.meaning) for note in node.notes)
-        if self.render_chars > 4 * 2**20:
-            raise ValueError("explanations exceed 4 Mi characters")
+        if self.render_chars > 32 * 2**20:
+            raise ValueError("explanations exceed 32 Mi characters")
         return node
 
     def build(self, schema_path):
@@ -195,6 +195,10 @@ class Builder:
             self.doc.roots.append(root)
             seen[path] = root
         self.index.link()
+        if self.options.auto_contexts or self.options.entries:
+            from .discovery import discover
+
+            discover(self.index, self.options.entries)
         if self.options.contexts:
             from .contexts import demonstrate
 

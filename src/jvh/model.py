@@ -13,6 +13,8 @@ class Options:
     register: Sequence[tuple[str, Path | str]] = ()
     contexts: Path | str | None = None
     keywords: Path | str | None = None
+    auto_contexts: bool = False
+    entries: Sequence[str] = ()
 
 
 @dataclass
@@ -31,6 +33,35 @@ class Reference:
     initial: Node | None = None
     dynamic: str = ""
     error: str = ""
+    selections: list[Selection] = field(default_factory=list)
+
+
+@dataclass(eq=False, slots=True)
+class Route:
+    """A shared path prefix. Applicator descent within one resource is implicit."""
+
+    number: int
+    scope: int
+    target: Node
+    previous: Route | None
+    source: Node | None
+    keyword: str
+
+
+@dataclass(slots=True)
+class Selection:
+    route: Route
+    selected: Node
+
+
+@dataclass
+class Discovery:
+    scopes: dict[int, dict[str, Node | None]] = field(default_factory=dict)
+    routes: list[Route] = field(default_factory=list)
+    states: int = 0
+    sites: int = 0
+    selections: int = 0
+    complete: bool = True
 
 
 @dataclass
@@ -84,3 +115,4 @@ class Document:
     resources: list[Node] = field(default_factory=list)
     nodes: list[Node] = field(default_factory=list)
     diagnostics: list[str] = field(default_factory=list)
+    discovery: Discovery | None = None

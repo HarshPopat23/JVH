@@ -4,10 +4,10 @@ from pathlib import Path
 
 import simplejson
 
-MAX_BYTES = 2**20
+MAX_BYTES = 8 * 2**20
 MAX_DEPTH = 64
-MAX_RESOURCES = 128
-MAX_NODES = 4096
+MAX_RESOURCES = 1024
+MAX_NODES = 65536
 
 
 def unique_object(pairs):
@@ -48,7 +48,7 @@ class Inputs:
         self.total += len(data)
         if len(data) > MAX_BYTES or self.total > 4 * MAX_BYTES:
             raise ValueError(
-                f"{path}: size limit exceeded (1 MiB per file, 4 MiB total)"
+                f"{path}: size limit exceeded (8 MiB per file, 32 MiB total)"
             )
         try:
             value = simplejson.loads(

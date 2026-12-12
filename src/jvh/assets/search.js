@@ -2,7 +2,10 @@
   const input = document.getElementById("search");
   const outline = document.querySelector(".outline");
   const entries = Array.from(document.querySelectorAll("#tree a"));
-  const links = document.querySelectorAll("nav a");
+  const links = new Map(
+    Array.from(document.querySelectorAll("nav a"), (a) => [a.hash, a]),
+  );
+  let active;
   const matches = document.getElementById("matches");
   document.getElementById("searchbox").hidden = false;
   const small = matchMedia("(max-width: 750px)");
@@ -13,10 +16,9 @@
 
   function reveal() {
     const hash = location.hash || "#overview";
-    for (const a of links) {
-      if (a.hash === hash) a.setAttribute("aria-current", "location");
-      else a.removeAttribute("aria-current");
-    }
+    active?.removeAttribute("aria-current");
+    active = links.get(hash);
+    active?.setAttribute("aria-current", "location");
     const target = document.getElementById(hash.slice(1));
     if (!target || !location.hash) return;
     for (let el = target; el; el = el.parentElement) {
@@ -34,14 +36,16 @@
   });
   reveal();
 
+  const searchText = entries.map((a) =>
+    (a.textContent + " " + a.dataset.text).toLowerCase(),
+  );
   input.addEventListener("input", () => {
     const q = input.value.trim().toLowerCase();
     let count = 0;
-    for (const a of entries) {
-      a.hidden = !(a.textContent + " " + a.dataset.text)
-        .toLowerCase()
-        .includes(q);
-      if (!a.hidden) count++;
+    for (const [i, a] of entries.entries()) {
+      const match = searchText[i].includes(q);
+      if (a.hidden === match) a.hidden = !match;
+      if (match) count++;
     }
     matches.textContent = q
       ? count + (count === 1 ? " match" : " matches")

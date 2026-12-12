@@ -66,6 +66,18 @@ def main(argv=None):
         metavar="URI=PATH",
         help="add a local resource (repeatable)",
     )
+    doc.add_argument(
+        "--auto-contexts",
+        action="store_true",
+        help="discover reachable Draft 2020-12 dynamic scopes from the input root",
+    )
+    doc.add_argument(
+        "--entry",
+        action="append",
+        default=[],
+        metavar="URI",
+        help="choose an entry resource instead of the input root (repeatable, implies --auto-contexts)",
+    )
     doc.add_argument("--contexts", type=Path, help="reference paths in JSON")
     doc.add_argument(
         "--keywords", type=Path, help="JSON object of custom keyword descriptions"
@@ -75,8 +87,21 @@ def main(argv=None):
     )
     args = parser.parse_args(argv)
     try:
-        options = Options(args.dialect, args.register, args.contexts, args.keywords)
+        options = Options(
+            args.dialect,
+            args.register,
+            args.contexts,
+            args.keywords,
+            auto_contexts=args.auto_contexts,
+            entries=args.entry,
+        )
         document = build_document(args.schema, options=options)
+        if result := document.discovery:
+            status = "complete" if result.complete else "incomplete"
+            print(
+                f"Discovery {status} · {result.states} states · {result.sites} sites · {result.selections} selections",
+                file=sys.stderr,
+            )
         for warning in document.diagnostics:
             print(f"warning: {warning}", file=sys.stderr)
         if args.strict and document.diagnostics:

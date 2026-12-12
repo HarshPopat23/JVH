@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jvh"
+version = "0.1.0"
+description = "Searchable, offline documentation for JSON Schema"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["Jinja2>=3.1.6", "simplejson>=3.19", "referencing>=0.36"]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "jsonschema>=4.23"]
+
+[project.scripts]
+jvh = "jvh.cli:main"
+
+[tool.setuptools.package-data]
+jvh = ["assets/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

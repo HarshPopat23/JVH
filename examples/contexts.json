@@ -1,0 +1,14 @@
+[
+  {
+    "label": "Base",
+    "entry": "https://example.com/tree",
+    "steps": [],
+    "target": "https://example.com/tree#/properties/children/items/$dynamicRef"
+  },
+  {
+    "label": "Strict",
+    "entry": "https://example.com/strict-tree",
+    "steps": ["https://example.com/strict-tree#/$ref"],
+    "target": "https://example.com/tree#/properties/children/items/$dynamicRef"
+  }
+]

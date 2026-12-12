@@ -1,1 +1,159 @@
 # JVH
+
+Turn a local JSON Schema into one searchable HTML file. JVH runs on Python 3.11+
+and opens the result directly from disk. It needs no server, CDN or network
+access to build or view documentation.
+
+## Quick start
+
+Run in a virtual environment from the project directory. Install the source
+with `python -m pip install -e .` or install a built wheel with
+`python -m pip install path/to/jvh-0.1.0-py3-none-any.whl`.
+
+**PowerShell**
+
+```powershell
+jvh doc .\examples\catalog.schema.json -o .\schema-doc.html --open
+python -m jvh doc .\examples\catalog.schema.json -o ".\catalog docs.html"
+```
+
+**POSIX**
+
+```sh
+jvh doc examples/catalog.schema.json -o schema-doc.html --open
+python -m jvh doc examples/catalog.schema.json -o "catalog docs.html"
+```
+
+Use **/** to search names, paths, descriptions, types, keywords and reference
+text. Enter jumps to the first result. Escape clears the search. The outline,
+expandable sections, reference links and raw JSON work without JavaScript.
+
+| Option | Behavior |
+| --- | --- |
+| `-o`, `--output PATH` | Writes `schema-doc.html` in the current directory by default. Prints the absolute output path. Existing output is replaced after a successful render. Input aliases, including hard links, are protected. |
+| `--open` | Opens a file URI after writing. Browser failure leaves the file in place and reports its path. |
+| `--dialect VALUE` | Fallback for undeclared files. Use `7`, `2019-09`, `2020-12` (default), or a dialect URI. Declared dialects take priority. |
+| `--register URI=PATH` | Repeat to supply local files, including metaschemas. Quote the whole argument if it contains spaces. Use an absolute retrieval URI without a fragment. |
+| `--keywords PATH` | JSON object mapping custom names to plain descriptions, e.g. `{"x-owner":"Team responsible for this field."}`. No imported code or custom assertion evaluation. |
+| `--contexts PATH` | Show verified paths to particular 2020-12 dynamic reference sites. |
+| `--strict` | Any diagnostic suppresses both writing and opening, preserving any previous output. |
+
+Exit **0** means the page was written, including partial results and browser
+warnings. **2** indicates usage, input, limit or file errors. **3** means strict
+mode stopped on a diagnostic. Diagnostics include unresolved or ambiguous
+references, unknown dialects, unsupported required vocabularies, 2019-09
+recursive keywords and disconnected contexts. A display-only keyword by itself
+does not trigger strict mode. JVH performs some structural checks, not full
+metaschema validation.
+
+An object containing only unfamiliar keys may be data. JVH warns when it sees
+no familiar schema keywords or extension prefixes. Pass the schema describing
+the data, or set `--dialect` explicitly to confirm an extension-only schema.
+Empty schemas and booleans work directly.
+
+## Follow a dynamic reference
+
+```sh
+jvh doc examples/tree.json --register https://example.com/strict-tree=examples/strict-tree.json --contexts examples/contexts.json -o tree.html --open
+```
+
+Open **children → items**. The initial target of `#node` is the base tree.
+The two paths in [contexts.json](examples/contexts.json) demonstrate why
+the same occurrence can select different schemas.
+
+| Entry | Verified resource chain | Selected target | Offline test with `{"children":[{"typo":1}]}` |
+| --- | --- | --- | --- |
+| Base | tree | `https://example.com/tree#` | Accepted |
+| Strict | strict-tree → tree | `https://example.com/strict-tree#` | Rejected at `children[0]` by `unevaluatedProperties` |
+
+The sidecar is an array. Each entry has a `label`, an `entry` resource URI,
+ordered `steps` pointing to **$ref keywords**, and a `target` pointing to a
+**$dynamicRef keyword**. Coordinates are absolute URIs with JSON Pointer fragments.
+
+```json
+[
+  {
+    "label": "Strict",
+    "entry": "https://example.com/strict-tree",
+    "steps": ["https://example.com/strict-tree#/$ref"],
+    "target": "https://example.com/tree#/properties/children/items/$dynamicRef"
+  }
+]
+```
+
+JVH verifies each site is reachable by descending from the previous target
+within the current resource. A jump into a definition requires a reference.
+Steps can cross resources via explicit static references. JVH passes the
+verified chain and named anchors to an offline `referencing.Registry` resolver.
+Only an initial dynamic anchor can rebind. A plain anchor or pointer stays
+fixed. The graph alone labels potential rebinding as context dependent.
+These paths demonstrate scope without claiming that a particular instance
+takes a branch.
+
+## Coverage
+
+| Scope | Tested explanations and limitations |
+| --- | --- |
+| Draft 7, 2019-09 and 2020-12 | Boolean schemas, local required status, type unions, string and numeric constraints, object and array bounds, patterns, additional properties, contains, compositions, conditionals, examples, defaults, enum, read/write annotations. Parent and branch constraints stay separate. |
+| Draft 7 | Tuple `items`, `additionalItems`, `definitions`, `dependencies`, fragment IDs and ignored siblings of `$ref`. |
+| Draft 2019-09 | Legacy tuples, `$defs`, anchors, adjacent references, dependent and unevaluated rules, contains bounds, deprecation. `$recursiveRef` and `$recursiveAnchor` are display only. |
+| Draft 2020-12 | `prefixItems` and trailing `items`, dependent and unevaluated rules, contains bounds, dynamic references and demonstrated paths. |
+| Partial support | Local explanations describe rules without computing successful branches, evaluated locations or inferred types. Format and content metadata are displayed without checking or decoding values. |
+| Display only | Unknown dialects, unfamiliar keywords and custom vocabularies preserve raw values. JVH never walks example, default, enum or extension payloads as schemas. |
+| Outside scope | Instance validation in the CLI, generated examples, Markdown, data-to-schema inference, remote retrieval, custom validators and execution traces. |
+
+JVH indexes documented schema positions by retrieval URI, local file URI
+and canonical identifier. A second registration of one path adds an alias.
+References use URI resolution followed by fragment decoding and RFC 6901
+pointer handling. Cycles link back to existing cards. The page includes source
+paths, raw content and registered resources, so review it before sharing.
+
+## Python API
+
+```python
+from pathlib import Path
+from jvh import Options, build_document, render_html
+
+document = build_document(
+    "examples/tree.json",
+    options=Options(
+        register=[("https://example.com/strict-tree", "examples/strict-tree.json")],
+        contexts="examples/contexts.json",
+    ),
+)
+for message in document.diagnostics:
+    print(message)
+Path("tree.html").write_text(render_html(document), encoding="utf-8")
+```
+
+`Document.roots` lists input documents. `resources` includes nested identifiers.
+Each entry in `nodes` has its original `value`, `source`, `pointer`, resource
+`uri`, resource-relative `relative` pointer, `declared` and effective `dialect`,
+notes, groups and references. The library raises `ValueError` for invalid input
+and `OSError` for filesystem errors. Strict mode and output protection belong
+to the CLI.
+
+Inputs must be UTF-8 JSON with unique keys, finite numbers and valid Unicode.
+Limits are 1 MiB per file, 4 MiB total, depth 64 (root at zero), 127
+registrations, 128 resources, 4,096 schema nodes, 16,384 keywords per node,
+4 Mi characters each for accumulated location and explanation budgets,
+and 64 contexts with up to 64 steps each.
+
+## Development
+
+```sh
+python -m pip install -e ".[test]"
+python -m pytest -q
+python -m pip wheel . --no-deps --wheel-dir dist
+```
+
+The tests run without a browser. They use `jsonschema` with an offline registry
+as an independent check of the tree example. The runtime only builds
+documentation.
+
+The tree fixtures adapt the JSON Schema Test Suite's
+[“strict-tree schema, guards against misspelled properties (2020)” case](https://github.com/json-schema-org/JSON-Schema-Test-Suite/blob/c03f61e290a7f2d36f31ec16d2570c391c594797/validation/tests/dynamicRef.json)
+at revision `c03f61e290a7f2d36f31ec16d2570c391c594797`, compatibility `=2020`.
+They use explicit dialects, separate files, example.com IDs, titles and the
+misspelling `typo`. See the [upstream license](examples/TEST-SUITE-LICENSE.txt)
+and the [2020-12 release notes](https://json-schema.org/draft/2020-12/release-notes).

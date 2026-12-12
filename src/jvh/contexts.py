@@ -1,0 +1,102 @@
+"""Verify explicit reference paths. No inference about instance evaluation."""
+
+from referencing import Registry
+from referencing.exceptions import Unresolvable
+from referencing.jsonschema import DRAFT202012
+
+from .explain import D20
+from .model import Context
+from .registry import absolute, split
+
+
+def site(index, start, coordinate, keyword):
+    uri, pointer = split(absolute("", coordinate))
+    parent, sep, key = pointer.rpartition("/")
+    if not sep or key != keyword or not pointer.startswith("/"):
+        raise ValueError(f"expected a pointer to {keyword}")
+    root = index.resource(uri)
+    node = index.nodes.get((root.source, root.pointer + parent))
+    if node is None or node.uri != start.uri or node.source != start.source:
+        raise ValueError(f"disconnected resource at {coordinate}")
+    # Descend only through applicators within this resource. Definitions need a jump.
+    pending = [start]
+    while pending:
+        current = pending.pop()
+        if current is node:
+            break
+        for group, children in current.groups.items():
+            if group in ("then", "else") and "if" not in current.groups:
+                continue
+            if group not in ("$defs", "contentSchema"):
+                pending.extend(child for child in children if child.uri == start.uri)
+    else:
+        raise ValueError(f"disconnected site at {coordinate}")
+    edge = next((r for r in node.refs if r.key == keyword), None)
+    if not edge or not edge.initial:
+        raise ValueError(f"missing or unresolved site {coordinate}")
+    return node, edge
+
+
+def select(index, scope, ref):
+    if not ref.dynamic:
+        return ref.initial
+    # Project just the verified named anchors into an offline Registry. This
+    # avoids crawling unknown payloads or letting a duplicate overwrite a name.
+    name = ref.dynamic
+    registry = Registry()
+    for uri in dict.fromkeys([*scope, ref.initial.uri]):
+        key = (uri, name)
+        if key in index.anchors and index.anchors[key] is None:
+            raise ValueError(f"ambiguous anchor {uri}#{name}")
+        schema = {"$id": uri}
+        if key in index.dynamic:
+            schema["$dynamicAnchor"] = name
+        registry = registry.with_resource(uri, DRAFT202012.create_resource(schema))
+    resolver = registry.resolver(scope[0])
+    for uri in scope[1:]:
+        resolver = resolver.lookup(uri).resolver
+    selected = resolver.lookup(f"{ref.initial.uri}#{name}").contents
+    return index.anchors[selected["$id"], name]
+
+
+def demonstrate(index, cases):
+    if not isinstance(cases, list) or len(cases) > 64:
+        raise ValueError("--contexts expects an array of at most 64 paths")
+    for i, case in enumerate(cases):
+        if (
+            not isinstance(case, dict)
+            or not all(
+                isinstance(case.get(k), str) and case[k]
+                for k in ("entry", "label", "target")
+            )
+            or not isinstance(case.get("steps"), list)
+            or len(case["steps"]) > 64
+            or not all(isinstance(s, str) for s in case["steps"])
+        ):
+            raise ValueError(
+                f"invalid context {i}: expected label, entry, up to 64 steps and target"
+            )
+        try:
+            current = index.resource(case["entry"])
+            scope = [current.uri]
+            if current.dialect != D20:
+                raise ValueError("contexts require Draft 2020-12")
+            for step in case["steps"]:
+                _, edge = site(index, current, step, "$ref")
+                current = edge.initial
+                if current.dialect != D20:
+                    raise ValueError("contexts require Draft 2020-12")
+                scope.append(current.uri)
+            node, edge = site(index, current, case["target"], "$dynamicRef")
+            selected = select(index, scope, edge)
+            node.contexts.append(
+                Context(
+                    case["label"],
+                    case["entry"],
+                    case["steps"] + [case["target"]],
+                    scope,
+                    selected,
+                )
+            )
+        except (ValueError, Unresolvable) as exc:
+            index.doc.diagnostics.append(f"Context {case['label']}: {exc}")

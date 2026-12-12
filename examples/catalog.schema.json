@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/catalog",
+  "title": "Product catalog",
+  "description": "A collection of products available in a single storefront.",
+  "type": "object",
+  "properties": {
+    "store": {
+      "type": "string",
+      "description": "Display name of the storefront.",
+      "minLength": 1,
+      "examples": ["North Street Books"]
+    },
+    "products": {
+      "type": "array",
+      "description": "Products in display order.",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/product"}
+    },
+    "currency": {
+      "type": ["string", "null"],
+      "description": "Currency used for listed prices.",
+      "enum": ["USD", "INR", "EUR", null],
+      "default": "INR"
+    }
+  },
+  "required": ["store", "products"],
+  "additionalProperties": false,
+  "$defs": {
+    "product": {
+      "type": "object",
+      "properties": {
+        "sku": {"type": "string", "pattern": "^[A-Z]{2}-[0-9]+$"},
+        "price": {"type": "number", "minimum": 0},
+        "delivery": {
+          "oneOf": [
+            {"const": "download"},
+            {"type": "object", "properties": {"weight": {"type": "number", "exclusiveMinimum": 0}}, "required": ["weight"]}
+          ]
+        }
+      },
+      "required": ["sku", "price"],
+      "examples": [{"sku": "BK-104", "price": 350}]
+    }
+  }
+}

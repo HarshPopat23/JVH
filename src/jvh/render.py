@@ -1,0 +1,19 @@
+import simplejson
+from jinja2 import Environment, PackageLoader, StrictUndefined
+
+from .explain import LABELS, group_meaning
+from .model import Document
+
+
+def render_html(document: Document) -> str:
+    env = Environment(
+        loader=PackageLoader("jvh", "assets"),
+        autoescape=True,
+        undefined=StrictUndefined,
+        trim_blocks=True,
+        lstrip_blocks=True,
+    )
+    env.filters["pretty"] = lambda v: simplejson.dumps(v, indent=2, ensure_ascii=False)
+    return env.get_template("page.html").render(
+        doc=document, root=document.roots[0], labels=LABELS, meaning=group_meaning
+    )

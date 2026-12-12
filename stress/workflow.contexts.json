@@ -1,0 +1,834 @@
+[
+  {
+    "label": "Pipeline · intake · owner",
+    "entry": "https://jvh.example/workflow/pipeline",
+    "steps": [
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/owner/$dynamicRef"
+  },
+  {
+    "label": "Audit · intake · owner",
+    "entry": "https://jvh.example/workflow/profiles/audit",
+    "steps": [
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/owner/$dynamicRef"
+  },
+  {
+    "label": "Strict · intake · owner",
+    "entry": "https://jvh.example/workflow/profiles/strict",
+    "steps": [
+      "https://jvh.example/workflow/profiles/strict#/$ref",
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/owner/$dynamicRef"
+  },
+  {
+    "label": "Locked · intake · owner",
+    "entry": "https://jvh.example/workflow/profiles/locked",
+    "steps": [
+      "https://jvh.example/workflow/profiles/locked#/$ref",
+      "https://jvh.example/workflow/profiles/strict#/$ref",
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/owner/$dynamicRef"
+  },
+  {
+    "label": "Pipeline · intake · children/items",
+    "entry": "https://jvh.example/workflow/pipeline",
+    "steps": [
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/children/items/$dynamicRef"
+  },
+  {
+    "label": "Audit · intake · children/items",
+    "entry": "https://jvh.example/workflow/profiles/audit",
+    "steps": [
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/children/items/$dynamicRef"
+  },
+  {
+    "label": "Strict · intake · children/items",
+    "entry": "https://jvh.example/workflow/profiles/strict",
+    "steps": [
+      "https://jvh.example/workflow/profiles/strict#/$ref",
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/children/items/$dynamicRef"
+  },
+  {
+    "label": "Locked · intake · children/items",
+    "entry": "https://jvh.example/workflow/profiles/locked",
+    "steps": [
+      "https://jvh.example/workflow/profiles/locked#/$ref",
+      "https://jvh.example/workflow/profiles/strict#/$ref",
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/children/items/$dynamicRef"
+  },
+  {
+    "label": "Pipeline · intake · input",
+    "entry": "https://jvh.example/workflow/pipeline",
+    "steps": [
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/input/$dynamicRef"
+  },
+  {
+    "label": "Audit · intake · input",
+    "entry": "https://jvh.example/workflow/profiles/audit",
+    "steps": [
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/input/$dynamicRef"
+  },
+  {
+    "label": "Strict · intake · input",
+    "entry": "https://jvh.example/workflow/profiles/strict",
+    "steps": [
+      "https://jvh.example/workflow/profiles/strict#/$ref",
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/input/$dynamicRef"
+  },
+  {
+    "label": "Locked · intake · input",
+    "entry": "https://jvh.example/workflow/profiles/locked",
+    "steps": [
+      "https://jvh.example/workflow/profiles/locked#/$ref",
+      "https://jvh.example/workflow/profiles/strict#/$ref",
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/input/$dynamicRef"
+  },
+  {
+    "label": "Pipeline · intake · auditRecord",
+    "entry": "https://jvh.example/workflow/pipeline",
+    "steps": [
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/auditRecord/$dynamicRef"
+  },
+  {
+    "label": "Audit · intake · auditRecord",
+    "entry": "https://jvh.example/workflow/profiles/audit",
+    "steps": [
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/auditRecord/$dynamicRef"
+  },
+  {
+    "label": "Strict · intake · auditRecord",
+    "entry": "https://jvh.example/workflow/profiles/strict",
+    "steps": [
+      "https://jvh.example/workflow/profiles/strict#/$ref",
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/auditRecord/$dynamicRef"
+  },
+  {
+    "label": "Locked · intake · auditRecord",
+    "entry": "https://jvh.example/workflow/profiles/locked",
+    "steps": [
+      "https://jvh.example/workflow/profiles/locked#/$ref",
+      "https://jvh.example/workflow/profiles/strict#/$ref",
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/auditRecord/$dynamicRef"
+  },
+  {
+    "label": "Pipeline · intake · notifications/items",
+    "entry": "https://jvh.example/workflow/pipeline",
+    "steps": [
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/notifications/items/$dynamicRef"
+  },
+  {
+    "label": "Audit · intake · notifications/items",
+    "entry": "https://jvh.example/workflow/profiles/audit",
+    "steps": [
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/notifications/items/$dynamicRef"
+  },
+  {
+    "label": "Strict · intake · notifications/items",
+    "entry": "https://jvh.example/workflow/profiles/strict",
+    "steps": [
+      "https://jvh.example/workflow/profiles/strict#/$ref",
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/notifications/items/$dynamicRef"
+  },
+  {
+    "label": "Locked · intake · notifications/items",
+    "entry": "https://jvh.example/workflow/profiles/locked",
+    "steps": [
+      "https://jvh.example/workflow/profiles/locked#/$ref",
+      "https://jvh.example/workflow/profiles/strict#/$ref",
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/notifications/items/$dynamicRef"
+  },
+  {
+    "label": "Pipeline · intake · backoff",
+    "entry": "https://jvh.example/workflow/pipeline",
+    "steps": [
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/backoff/$dynamicRef"
+  },
+  {
+    "label": "Audit · intake · backoff",
+    "entry": "https://jvh.example/workflow/profiles/audit",
+    "steps": [
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/backoff/$dynamicRef"
+  },
+  {
+    "label": "Strict · intake · backoff",
+    "entry": "https://jvh.example/workflow/profiles/strict",
+    "steps": [
+      "https://jvh.example/workflow/profiles/strict#/$ref",
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/backoff/$dynamicRef"
+  },
+  {
+    "label": "Locked · intake · backoff",
+    "entry": "https://jvh.example/workflow/profiles/locked",
+    "steps": [
+      "https://jvh.example/workflow/profiles/locked#/$ref",
+      "https://jvh.example/workflow/profiles/strict#/$ref",
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/backoff/$dynamicRef"
+  },
+  {
+    "label": "Pipeline · intake · before/items",
+    "entry": "https://jvh.example/workflow/pipeline",
+    "steps": [
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/before/items/$dynamicRef"
+  },
+  {
+    "label": "Audit · intake · before/items",
+    "entry": "https://jvh.example/workflow/profiles/audit",
+    "steps": [
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/before/items/$dynamicRef"
+  },
+  {
+    "label": "Strict · intake · before/items",
+    "entry": "https://jvh.example/workflow/profiles/strict",
+    "steps": [
+      "https://jvh.example/workflow/profiles/strict#/$ref",
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/before/items/$dynamicRef"
+  },
+  {
+    "label": "Locked · intake · before/items",
+    "entry": "https://jvh.example/workflow/profiles/locked",
+    "steps": [
+      "https://jvh.example/workflow/profiles/locked#/$ref",
+      "https://jvh.example/workflow/profiles/strict#/$ref",
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/before/items/$dynamicRef"
+  },
+  {
+    "label": "Pipeline · intake · route",
+    "entry": "https://jvh.example/workflow/pipeline",
+    "steps": [
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/route/$dynamicRef"
+  },
+  {
+    "label": "Audit · intake · route",
+    "entry": "https://jvh.example/workflow/profiles/audit",
+    "steps": [
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/route/$dynamicRef"
+  },
+  {
+    "label": "Strict · intake · route",
+    "entry": "https://jvh.example/workflow/profiles/strict",
+    "steps": [
+      "https://jvh.example/workflow/profiles/strict#/$ref",
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/route/$dynamicRef"
+  },
+  {
+    "label": "Locked · intake · route",
+    "entry": "https://jvh.example/workflow/profiles/locked",
+    "steps": [
+      "https://jvh.example/workflow/profiles/locked#/$ref",
+      "https://jvh.example/workflow/profiles/strict#/$ref",
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/route/$dynamicRef"
+  },
+  {
+    "label": "Pipeline · intake · handoff/prefixItems/2",
+    "entry": "https://jvh.example/workflow/pipeline",
+    "steps": [
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/handoff/prefixItems/2/$dynamicRef"
+  },
+  {
+    "label": "Audit · intake · handoff/prefixItems/2",
+    "entry": "https://jvh.example/workflow/profiles/audit",
+    "steps": [
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/handoff/prefixItems/2/$dynamicRef"
+  },
+  {
+    "label": "Strict · intake · handoff/prefixItems/2",
+    "entry": "https://jvh.example/workflow/profiles/strict",
+    "steps": [
+      "https://jvh.example/workflow/profiles/strict#/$ref",
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/handoff/prefixItems/2/$dynamicRef"
+  },
+  {
+    "label": "Locked · intake · handoff/prefixItems/2",
+    "entry": "https://jvh.example/workflow/profiles/locked",
+    "steps": [
+      "https://jvh.example/workflow/profiles/locked#/$ref",
+      "https://jvh.example/workflow/profiles/strict#/$ref",
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/handoff/prefixItems/2/$dynamicRef"
+  },
+  {
+    "label": "Pipeline · intake · metrics/patternProperties/%5Em_",
+    "entry": "https://jvh.example/workflow/pipeline",
+    "steps": [
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/metrics/patternProperties/%5Em_/$dynamicRef"
+  },
+  {
+    "label": "Audit · intake · metrics/patternProperties/%5Em_",
+    "entry": "https://jvh.example/workflow/profiles/audit",
+    "steps": [
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/metrics/patternProperties/%5Em_/$dynamicRef"
+  },
+  {
+    "label": "Strict · intake · metrics/patternProperties/%5Em_",
+    "entry": "https://jvh.example/workflow/profiles/strict",
+    "steps": [
+      "https://jvh.example/workflow/profiles/strict#/$ref",
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/metrics/patternProperties/%5Em_/$dynamicRef"
+  },
+  {
+    "label": "Locked · intake · metrics/patternProperties/%5Em_",
+    "entry": "https://jvh.example/workflow/profiles/locked",
+    "steps": [
+      "https://jvh.example/workflow/profiles/locked#/$ref",
+      "https://jvh.example/workflow/profiles/strict#/$ref",
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/metrics/patternProperties/%5Em_/$dynamicRef"
+  },
+  {
+    "label": "Pipeline · intake · labels/additionalProperties",
+    "entry": "https://jvh.example/workflow/pipeline",
+    "steps": [
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/labels/additionalProperties/$dynamicRef"
+  },
+  {
+    "label": "Audit · intake · labels/additionalProperties",
+    "entry": "https://jvh.example/workflow/profiles/audit",
+    "steps": [
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/labels/additionalProperties/$dynamicRef"
+  },
+  {
+    "label": "Strict · intake · labels/additionalProperties",
+    "entry": "https://jvh.example/workflow/profiles/strict",
+    "steps": [
+      "https://jvh.example/workflow/profiles/strict#/$ref",
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/labels/additionalProperties/$dynamicRef"
+  },
+  {
+    "label": "Locked · intake · labels/additionalProperties",
+    "entry": "https://jvh.example/workflow/profiles/locked",
+    "steps": [
+      "https://jvh.example/workflow/profiles/locked#/$ref",
+      "https://jvh.example/workflow/profiles/strict#/$ref",
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/labels/additionalProperties/$dynamicRef"
+  },
+  {
+    "label": "Pipeline · intake · fallback/anyOf/0",
+    "entry": "https://jvh.example/workflow/pipeline",
+    "steps": [
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/fallback/anyOf/0/$dynamicRef"
+  },
+  {
+    "label": "Audit · intake · fallback/anyOf/0",
+    "entry": "https://jvh.example/workflow/profiles/audit",
+    "steps": [
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/fallback/anyOf/0/$dynamicRef"
+  },
+  {
+    "label": "Strict · intake · fallback/anyOf/0",
+    "entry": "https://jvh.example/workflow/profiles/strict",
+    "steps": [
+      "https://jvh.example/workflow/profiles/strict#/$ref",
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/fallback/anyOf/0/$dynamicRef"
+  },
+  {
+    "label": "Locked · intake · fallback/anyOf/0",
+    "entry": "https://jvh.example/workflow/profiles/locked",
+    "steps": [
+      "https://jvh.example/workflow/profiles/locked#/$ref",
+      "https://jvh.example/workflow/profiles/strict#/$ref",
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/fallback/anyOf/0/$dynamicRef"
+  },
+  {
+    "label": "Pipeline · intake · teamCode",
+    "entry": "https://jvh.example/workflow/pipeline",
+    "steps": [
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/teamCode/$dynamicRef"
+  },
+  {
+    "label": "Audit · intake · teamCode",
+    "entry": "https://jvh.example/workflow/profiles/audit",
+    "steps": [
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/teamCode/$dynamicRef"
+  },
+  {
+    "label": "Strict · intake · teamCode",
+    "entry": "https://jvh.example/workflow/profiles/strict",
+    "steps": [
+      "https://jvh.example/workflow/profiles/strict#/$ref",
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/teamCode/$dynamicRef"
+  },
+  {
+    "label": "Locked · intake · teamCode",
+    "entry": "https://jvh.example/workflow/profiles/locked",
+    "steps": [
+      "https://jvh.example/workflow/profiles/locked#/$ref",
+      "https://jvh.example/workflow/profiles/strict#/$ref",
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/teamCode/$dynamicRef"
+  },
+  {
+    "label": "Pipeline · intake · version",
+    "entry": "https://jvh.example/workflow/pipeline",
+    "steps": [
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/version/$dynamicRef"
+  },
+  {
+    "label": "Audit · intake · version",
+    "entry": "https://jvh.example/workflow/profiles/audit",
+    "steps": [
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/version/$dynamicRef"
+  },
+  {
+    "label": "Strict · intake · version",
+    "entry": "https://jvh.example/workflow/profiles/strict",
+    "steps": [
+      "https://jvh.example/workflow/profiles/strict#/$ref",
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/version/$dynamicRef"
+  },
+  {
+    "label": "Locked · intake · version",
+    "entry": "https://jvh.example/workflow/profiles/locked",
+    "steps": [
+      "https://jvh.example/workflow/profiles/locked#/$ref",
+      "https://jvh.example/workflow/profiles/strict#/$ref",
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/intake#/properties/version/$dynamicRef"
+  },
+  {
+    "label": "Pipeline · sample · owner · 7 next edges",
+    "entry": "https://jvh.example/workflow/pipeline",
+    "steps": [
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref",
+      "https://jvh.example/workflow/stages/intake#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/decode#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/normalize#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/classify#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/deduplicate#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/partition#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/enrich#/properties/next/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/sample#/properties/owner/$dynamicRef"
+  },
+  {
+    "label": "Audit · sample · owner · 7 next edges",
+    "entry": "https://jvh.example/workflow/profiles/audit",
+    "steps": [
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref",
+      "https://jvh.example/workflow/stages/intake#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/decode#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/normalize#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/classify#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/deduplicate#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/partition#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/enrich#/properties/next/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/sample#/properties/owner/$dynamicRef"
+  },
+  {
+    "label": "Strict · sample · owner · 7 next edges",
+    "entry": "https://jvh.example/workflow/profiles/strict",
+    "steps": [
+      "https://jvh.example/workflow/profiles/strict#/$ref",
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref",
+      "https://jvh.example/workflow/stages/intake#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/decode#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/normalize#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/classify#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/deduplicate#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/partition#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/enrich#/properties/next/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/sample#/properties/owner/$dynamicRef"
+  },
+  {
+    "label": "Locked · sample · owner · 7 next edges",
+    "entry": "https://jvh.example/workflow/profiles/locked",
+    "steps": [
+      "https://jvh.example/workflow/profiles/locked#/$ref",
+      "https://jvh.example/workflow/profiles/strict#/$ref",
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref",
+      "https://jvh.example/workflow/stages/intake#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/decode#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/normalize#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/classify#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/deduplicate#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/partition#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/enrich#/properties/next/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/sample#/properties/owner/$dynamicRef"
+  },
+  {
+    "label": "Pipeline · reprocess · owner · 49 next edges",
+    "entry": "https://jvh.example/workflow/pipeline",
+    "steps": [
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref",
+      "https://jvh.example/workflow/stages/intake#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/decode#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/normalize#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/classify#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/deduplicate#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/partition#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/enrich#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/sample#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/profile#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/mask#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/tokenize#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/reconcile#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/map#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/merge#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/aggregate#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/balance#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/snapshot#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/replicate#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/archive#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/export#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/publish#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/notify#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/index#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/search#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/schedule#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/dispatch#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/reserve#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/allocate#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/execute#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/monitor#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/retry#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/recover#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/capture#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/inspect#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/assess#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/approve#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/sign#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/seal#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/transfer#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/deliver#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/audit#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/measure#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/compare#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/report#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/summarize#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/forecast#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/review#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/close#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/restore#/properties/next/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/reprocess#/properties/owner/$dynamicRef"
+  },
+  {
+    "label": "Audit · reprocess · owner · 49 next edges",
+    "entry": "https://jvh.example/workflow/profiles/audit",
+    "steps": [
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref",
+      "https://jvh.example/workflow/stages/intake#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/decode#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/normalize#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/classify#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/deduplicate#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/partition#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/enrich#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/sample#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/profile#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/mask#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/tokenize#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/reconcile#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/map#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/merge#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/aggregate#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/balance#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/snapshot#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/replicate#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/archive#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/export#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/publish#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/notify#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/index#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/search#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/schedule#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/dispatch#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/reserve#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/allocate#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/execute#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/monitor#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/retry#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/recover#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/capture#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/inspect#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/assess#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/approve#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/sign#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/seal#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/transfer#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/deliver#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/audit#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/measure#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/compare#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/report#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/summarize#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/forecast#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/review#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/close#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/restore#/properties/next/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/reprocess#/properties/owner/$dynamicRef"
+  },
+  {
+    "label": "Strict · reprocess · owner · 49 next edges",
+    "entry": "https://jvh.example/workflow/profiles/strict",
+    "steps": [
+      "https://jvh.example/workflow/profiles/strict#/$ref",
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref",
+      "https://jvh.example/workflow/stages/intake#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/decode#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/normalize#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/classify#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/deduplicate#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/partition#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/enrich#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/sample#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/profile#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/mask#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/tokenize#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/reconcile#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/map#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/merge#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/aggregate#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/balance#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/snapshot#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/replicate#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/archive#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/export#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/publish#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/notify#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/index#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/search#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/schedule#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/dispatch#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/reserve#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/allocate#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/execute#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/monitor#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/retry#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/recover#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/capture#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/inspect#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/assess#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/approve#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/sign#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/seal#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/transfer#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/deliver#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/audit#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/measure#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/compare#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/report#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/summarize#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/forecast#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/review#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/close#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/restore#/properties/next/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/reprocess#/properties/owner/$dynamicRef"
+  },
+  {
+    "label": "Locked · reprocess · owner · 49 next edges",
+    "entry": "https://jvh.example/workflow/profiles/locked",
+    "steps": [
+      "https://jvh.example/workflow/profiles/locked#/$ref",
+      "https://jvh.example/workflow/profiles/strict#/$ref",
+      "https://jvh.example/workflow/profiles/audit#/$ref",
+      "https://jvh.example/workflow/pipeline#/oneOf/0/$ref",
+      "https://jvh.example/workflow/stages/intake#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/decode#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/normalize#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/classify#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/deduplicate#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/partition#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/enrich#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/sample#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/profile#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/mask#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/tokenize#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/reconcile#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/map#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/merge#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/aggregate#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/balance#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/snapshot#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/replicate#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/archive#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/export#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/publish#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/notify#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/index#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/search#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/schedule#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/dispatch#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/reserve#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/allocate#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/execute#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/monitor#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/retry#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/recover#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/capture#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/inspect#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/assess#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/approve#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/sign#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/seal#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/transfer#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/deliver#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/audit#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/measure#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/compare#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/report#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/summarize#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/forecast#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/review#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/close#/properties/next/$ref",
+      "https://jvh.example/workflow/stages/restore#/properties/next/$ref"
+    ],
+    "target": "https://jvh.example/workflow/stages/reprocess#/properties/owner/$dynamicRef"
+  }
+]

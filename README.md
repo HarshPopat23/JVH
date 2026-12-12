@@ -141,6 +141,9 @@ and 64 contexts with up to 64 steps each.
 
 ## Development
 
+For a larger example, run the [dynamic reference stress test](stress/README.md)
+to check 2,152 dynamic reference sites and 64 scope paths.
+
 ```sh
 python -m pip install -e ".[test]"
 python -m pytest -q

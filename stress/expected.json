@@ -1,0 +1,258 @@
+[
+  {
+    "label": "Pipeline · intake · owner",
+    "target": "https://jvh.example/workflow/core#/$defs/actor"
+  },
+  {
+    "label": "Audit · intake · owner",
+    "target": "https://jvh.example/workflow/profiles/audit#/$defs/actor"
+  },
+  {
+    "label": "Strict · intake · owner",
+    "target": "https://jvh.example/workflow/profiles/strict#/$defs/actor"
+  },
+  {
+    "label": "Locked · intake · owner",
+    "target": "https://jvh.example/workflow/profiles/locked#/$defs/actor"
+  },
+  {
+    "label": "Pipeline · intake · children/items",
+    "target": "https://jvh.example/workflow/stages/intake#"
+  },
+  {
+    "label": "Audit · intake · children/items",
+    "target": "https://jvh.example/workflow/stages/intake#"
+  },
+  {
+    "label": "Strict · intake · children/items",
+    "target": "https://jvh.example/workflow/stages/intake#"
+  },
+  {
+    "label": "Locked · intake · children/items",
+    "target": "https://jvh.example/workflow/profiles/locked#/$defs/step"
+  },
+  {
+    "label": "Pipeline · intake · input",
+    "target": "https://jvh.example/workflow/core#/$defs/artifact"
+  },
+  {
+    "label": "Audit · intake · input",
+    "target": "https://jvh.example/workflow/profiles/audit#/$defs/artifact"
+  },
+  {
+    "label": "Strict · intake · input",
+    "target": "https://jvh.example/workflow/profiles/strict#/$defs/artifact"
+  },
+  {
+    "label": "Locked · intake · input",
+    "target": "https://jvh.example/workflow/profiles/locked#/$defs/artifact"
+  },
+  {
+    "label": "Pipeline · intake · auditRecord",
+    "target": "https://jvh.example/workflow/core#/$defs/evidence"
+  },
+  {
+    "label": "Audit · intake · auditRecord",
+    "target": "https://jvh.example/workflow/profiles/audit#/$defs/evidence"
+  },
+  {
+    "label": "Strict · intake · auditRecord",
+    "target": "https://jvh.example/workflow/profiles/audit#/$defs/evidence"
+  },
+  {
+    "label": "Locked · intake · auditRecord",
+    "target": "https://jvh.example/workflow/profiles/locked#/$defs/evidence"
+  },
+  {
+    "label": "Pipeline · intake · notifications/items",
+    "target": "https://jvh.example/workflow/core#/$defs/channel"
+  },
+  {
+    "label": "Audit · intake · notifications/items",
+    "target": "https://jvh.example/workflow/core#/$defs/channel"
+  },
+  {
+    "label": "Strict · intake · notifications/items",
+    "target": "https://jvh.example/workflow/profiles/strict#/$defs/channel"
+  },
+  {
+    "label": "Locked · intake · notifications/items",
+    "target": "https://jvh.example/workflow/profiles/locked#/$defs/channel"
+  },
+  {
+    "label": "Pipeline · intake · backoff",
+    "target": "https://jvh.example/workflow/core#/$defs/retry"
+  },
+  {
+    "label": "Audit · intake · backoff",
+    "target": "https://jvh.example/workflow/core#/$defs/retry"
+  },
+  {
+    "label": "Strict · intake · backoff",
+    "target": "https://jvh.example/workflow/profiles/strict#/$defs/retry"
+  },
+  {
+    "label": "Locked · intake · backoff",
+    "target": "https://jvh.example/workflow/profiles/locked#/$defs/retry"
+  },
+  {
+    "label": "Pipeline · intake · before/items",
+    "target": "https://jvh.example/workflow/core#/$defs/gate"
+  },
+  {
+    "label": "Audit · intake · before/items",
+    "target": "https://jvh.example/workflow/core#/$defs/gate"
+  },
+  {
+    "label": "Strict · intake · before/items",
+    "target": "https://jvh.example/workflow/core#/$defs/gate"
+  },
+  {
+    "label": "Locked · intake · before/items",
+    "target": "https://jvh.example/workflow/profiles/locked#/$defs/gate"
+  },
+  {
+    "label": "Pipeline · intake · route",
+    "target": "https://jvh.example/workflow/core#/$defs/route"
+  },
+  {
+    "label": "Audit · intake · route",
+    "target": "https://jvh.example/workflow/core#/$defs/route"
+  },
+  {
+    "label": "Strict · intake · route",
+    "target": "https://jvh.example/workflow/profiles/strict#/$defs/route"
+  },
+  {
+    "label": "Locked · intake · route",
+    "target": "https://jvh.example/workflow/profiles/strict#/$defs/route"
+  },
+  {
+    "label": "Pipeline · intake · handoff/prefixItems/2",
+    "target": "https://jvh.example/workflow/core#/$defs/event"
+  },
+  {
+    "label": "Audit · intake · handoff/prefixItems/2",
+    "target": "https://jvh.example/workflow/profiles/audit#/$defs/event"
+  },
+  {
+    "label": "Strict · intake · handoff/prefixItems/2",
+    "target": "https://jvh.example/workflow/profiles/audit#/$defs/event"
+  },
+  {
+    "label": "Locked · intake · handoff/prefixItems/2",
+    "target": "https://jvh.example/workflow/profiles/audit#/$defs/event"
+  },
+  {
+    "label": "Pipeline · intake · metrics/patternProperties/%5Em_",
+    "target": "https://jvh.example/workflow/core#/$defs/metric"
+  },
+  {
+    "label": "Audit · intake · metrics/patternProperties/%5Em_",
+    "target": "https://jvh.example/workflow/profiles/audit#/$defs/metric"
+  },
+  {
+    "label": "Strict · intake · metrics/patternProperties/%5Em_",
+    "target": "https://jvh.example/workflow/profiles/audit#/$defs/metric"
+  },
+  {
+    "label": "Locked · intake · metrics/patternProperties/%5Em_",
+    "target": "https://jvh.example/workflow/profiles/audit#/$defs/metric"
+  },
+  {
+    "label": "Pipeline · intake · labels/additionalProperties",
+    "target": "https://jvh.example/workflow/core#/$defs/label"
+  },
+  {
+    "label": "Audit · intake · labels/additionalProperties",
+    "target": "https://jvh.example/workflow/profiles/audit#/$defs/label"
+  },
+  {
+    "label": "Strict · intake · labels/additionalProperties",
+    "target": "https://jvh.example/workflow/profiles/audit#/$defs/label"
+  },
+  {
+    "label": "Locked · intake · labels/additionalProperties",
+    "target": "https://jvh.example/workflow/profiles/audit#/$defs/label"
+  },
+  {
+    "label": "Pipeline · intake · fallback/anyOf/0",
+    "target": "https://jvh.example/workflow/core#/$defs/checkpoint"
+  },
+  {
+    "label": "Audit · intake · fallback/anyOf/0",
+    "target": "https://jvh.example/workflow/profiles/audit#/$defs/checkpoint"
+  },
+  {
+    "label": "Strict · intake · fallback/anyOf/0",
+    "target": "https://jvh.example/workflow/profiles/audit#/$defs/checkpoint"
+  },
+  {
+    "label": "Locked · intake · fallback/anyOf/0",
+    "target": "https://jvh.example/workflow/profiles/locked#/$defs/checkpoint"
+  },
+  {
+    "label": "Pipeline · intake · teamCode",
+    "target": "https://jvh.example/workflow/core#/$defs/team~1name~0id"
+  },
+  {
+    "label": "Audit · intake · teamCode",
+    "target": "https://jvh.example/workflow/core#/$defs/team~1name~0id"
+  },
+  {
+    "label": "Strict · intake · teamCode",
+    "target": "https://jvh.example/workflow/core#/$defs/team~1name~0id"
+  },
+  {
+    "label": "Locked · intake · teamCode",
+    "target": "https://jvh.example/workflow/core#/$defs/team~1name~0id"
+  },
+  {
+    "label": "Pipeline · intake · version",
+    "target": "https://jvh.example/workflow/core#/$defs/version"
+  },
+  {
+    "label": "Audit · intake · version",
+    "target": "https://jvh.example/workflow/core#/$defs/version"
+  },
+  {
+    "label": "Strict · intake · version",
+    "target": "https://jvh.example/workflow/core#/$defs/version"
+  },
+  {
+    "label": "Locked · intake · version",
+    "target": "https://jvh.example/workflow/core#/$defs/version"
+  },
+  {
+    "label": "Pipeline · sample · owner · 7 next edges",
+    "target": "https://jvh.example/workflow/core#/$defs/actor"
+  },
+  {
+    "label": "Audit · sample · owner · 7 next edges",
+    "target": "https://jvh.example/workflow/profiles/audit#/$defs/actor"
+  },
+  {
+    "label": "Strict · sample · owner · 7 next edges",
+    "target": "https://jvh.example/workflow/profiles/strict#/$defs/actor"
+  },
+  {
+    "label": "Locked · sample · owner · 7 next edges",
+    "target": "https://jvh.example/workflow/profiles/locked#/$defs/actor"
+  },
+  {
+    "label": "Pipeline · reprocess · owner · 49 next edges",
+    "target": "https://jvh.example/workflow/core#/$defs/actor"
+  },
+  {
+    "label": "Audit · reprocess · owner · 49 next edges",
+    "target": "https://jvh.example/workflow/profiles/audit#/$defs/actor"
+  },
+  {
+    "label": "Strict · reprocess · owner · 49 next edges",
+    "target": "https://jvh.example/workflow/profiles/strict#/$defs/actor"
+  },
+  {
+    "label": "Locked · reprocess · owner · 49 next edges",
+    "target": "https://jvh.example/workflow/profiles/locked#/$defs/actor"
+  }
+]

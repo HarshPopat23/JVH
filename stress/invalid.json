@@ -1,0 +1,38 @@
+{
+  "kind": "intake",
+  "owner": {
+    "id": "operator",
+    "verified": true
+  },
+  "children": [
+    {
+      "kind": "decode",
+      "owner": {
+        "id": "child",
+        "verified": true
+      }
+    }
+  ],
+  "mode": "scheduled",
+  "availability": {
+    "start": 5,
+    "duration": 40,
+    "timezone": "UTC"
+  },
+  "version": 1,
+  "teamCode": "docs-team",
+  "handoff": [
+    {
+      "id": "u",
+      "verified": true
+    },
+    {
+      "key": "data",
+      "signed": true
+    },
+    {
+      "name": "handoff",
+      "sequence": 1
+    }
+  ]
+}

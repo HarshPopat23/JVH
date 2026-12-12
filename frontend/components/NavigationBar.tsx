@@ -10,6 +10,7 @@ import {
   Network,
   BookOpen,
   Waypoints,
+  Activity,
   Braces,
 } from "lucide-react";
 import type { Mode, Workspace } from "../workspace";
@@ -160,7 +161,7 @@ export function NavigationBar(props: Props) {
     return () => document.removeEventListener("fullscreenchange", sync);
   }, []);
   return (
-    <header>
+    <header className={model.trace ? "with-trace" : ""}>
       <div className="brand">
         <span>
           <Braces size={24} />
@@ -192,6 +193,16 @@ export function NavigationBar(props: Props) {
           <Waypoints />
           Dynamic scope
         </button>
+        {model.trace && (
+          <button
+            id="trace"
+            aria-pressed={mode === "trace"}
+            onClick={() => tab("trace")}
+          >
+            <Activity />
+            Trace
+          </button>
+        )}
         <button
           id="docs"
           aria-pressed={mode === "docs"}
@@ -201,7 +212,9 @@ export function NavigationBar(props: Props) {
           Documentation
         </button>
       </nav>
-      {mode !== "docs" && <NodeSearch key={mode} {...props} />}
+      {mode !== "docs" && mode !== "trace" && (
+        <NodeSearch key={mode} {...props} />
+      )}
       <div className="actions">
         <button
           id="theme"

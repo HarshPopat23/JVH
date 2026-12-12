@@ -24,7 +24,18 @@ export type Schema = {
   notes: [string, string, string, string][];
   refs: Ref[];
 };
+export type Visit = {
+  node: number;
+  parent: number | null;
+  via: string;
+  pointer: string;
+  scope: number;
+  failure: string;
+  checks: string[];
+  decisions: string[];
+};
 export type Data = {
+  trace: { name: string; valid: boolean; steps: Visit[] } | null;
   nodes: Schema[];
   files: { name: string; text: string[]; root: number }[];
   diagnostics: string[];

@@ -44,6 +44,36 @@ def locations(text, pointers):
     return spans
 
 
+def trace_data(doc, ids):
+    trace = doc.trace
+    # Runtime scope IDs follow execution order. Match by effective bindings,
+    # never by the numeric ID assigned during static breadth-first discovery.
+    contexts = {
+        frozenset(bindings.items()): number
+        for number, bindings in doc.discovery.scopes.items()
+    }
+    scopes = {
+        n: contexts[frozenset(bindings.items())] for n, bindings in trace.scopes.items()
+    }
+    return {
+        "name": trace.name,
+        "valid": trace.valid,
+        "steps": [
+            {
+                "node": ids[s.node],
+                "parent": s.parent,
+                "via": s.via,
+                "pointer": s.pointer,
+                "scope": scopes[s.scope],
+                "failure": s.failure,
+                "checks": s.checks,
+                "decisions": s.decisions,
+            }
+            for s in trace.steps
+        ],
+    }
+
+
 def graph_data(doc):
     ids = {node: i for i, node in enumerate(doc.nodes)}
     files = []
@@ -103,6 +133,7 @@ def graph_data(doc):
     auto = doc.discovery
     return {
         "nodes": records,
+        "trace": trace_data(doc, ids) if doc.trace else None,
         "files": files,
         "diagnostics": doc.diagnostics,
         "complete": auto.complete if auto else None,

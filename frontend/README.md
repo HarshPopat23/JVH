@@ -38,6 +38,7 @@ JVH uses the following component boundaries in `frontend/components`.
 | `SourcePane.tsx` | Resizable, syntax-highlighted JSON with line numbers. Only visible lines and a small buffer mount. A line links to its innermost schema. When sibling schemas share a line, the last one in document order wins. Use search to select an exact path. |
 | `GraphView.tsx` | Resource and context selectors, controls and stable canvas layers. The renderer draws directly while panning, outside React's render cycle. PNG export uses the visible viewport to bound memory use. |
 | `NodeDetails.tsx` | Reference decisions, ordered paths, keyword explanations, parent and child navigation. |
+| `TraceView.tsx` | Paged execution visits, filters and links to the selected schema or its equivalent discovered scope. The browser displays the evaluation recorded by Python. |
 | `Documentation.tsx` | Loads the original HTML on demand and keeps links and search inside its frame. |
 | `CopyButton.tsx` | Copy the file or schema URI through the browser clipboard API. |
 

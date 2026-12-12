@@ -164,6 +164,10 @@ class Builder:
     def build(self, schema_path):
         if len(self.options.register) >= MAX_RESOURCES:
             raise ValueError(f"at most {MAX_RESOURCES - 1} registrations")
+        tracing = self.options.instance is not None
+        if tracing and len(self.options.entries) > 1:
+            raise ValueError("instance tracing requires a single entry")
+        explorer = self.options.graph or tracing
         main = Path(schema_path).resolve()
         seen = {}
         for uri, filename in [(main.as_uri(), main), *self.options.register]:
@@ -176,7 +180,7 @@ class Builder:
             if path in seen:
                 self.index.bind(self.index.resources, uri, seen[path])
                 continue
-            value = self.inputs.read(path, retain=self.options.graph)
+            value = self.inputs.read(path, retain=explorer)
             if not isinstance(value, (dict, bool)):
                 raise ValueError(  # noqa: TRY004 - invalid file contents, not a caller type error
                     f"{path}: expected a JSON Schema object or boolean, not instance data"
@@ -198,11 +202,21 @@ class Builder:
         if (
             self.options.auto_contexts
             or self.options.entries
-            or (self.options.graph and self.doc.roots[0].dialect == D20)
+            or (explorer and self.doc.roots[0].dialect == D20)
         ):
             from .discovery import discover
 
             discover(self.index, self.options.entries)
+        if tracing:
+            from .trace import execute
+
+            filename = Path(self.options.instance)
+            self.doc.trace = execute(
+                self.index,
+                self.inputs.read(filename),
+                filename.name,
+                self.options.entries,
+            )
         if self.options.contexts:
             from .contexts import demonstrate
 

@@ -840,3 +840,201 @@ aside .address,
     height: 45%;
   }
 }
+#execution,
+.visits {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.traceHeading,
+.traceHeading div,
+.traceSearch,
+.tracePages {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.traceHeading {
+  padding: 14px 22px;
+  border-bottom: 1px solid var(--border);
+}
+.traceHeading strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.traceHeading div {
+  font-weight: 700;
+  gap: 6px;
+}
+.traceHeading span {
+  margin-left: auto;
+  color: var(--muted);
+}
+.pass {
+  color: var(--teal);
+}
+.fail {
+  color: #b63625;
+}
+.dark .fail {
+  color: #ff9685;
+}
+.traceBody {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+}
+.visits {
+  flex: 1.15;
+  background: var(--bg);
+}
+.traceSearch,
+.tracePages {
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+}
+.traceSearch input,
+.traceSearch select {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 8px;
+}
+.traceSearch input:focus {
+  outline: 2px solid var(--accent);
+}
+.visitList,
+.visitDetails {
+  overflow: auto;
+  flex: 1;
+}
+.visitList > p {
+  padding: 20px;
+}
+.visit {
+  width: 100%;
+  text-align: left;
+  border-radius: 0;
+  gap: 14px;
+  padding: 13px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.visit[aria-pressed="true"] {
+  box-shadow: inset 3px 0 var(--accent);
+}
+.visit div {
+  flex: 1;
+}
+.visit small,
+.visit b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--mono);
+}
+.visit small {
+  color: var(--muted);
+  margin-top: 3px;
+  font-weight: 400;
+}
+.visit > span:first-child {
+  color: var(--muted);
+  font: 12px var(--mono);
+  min-width: 48px;
+}
+.visit > span:last-child {
+  font-size: 12px;
+}
+.tracePages {
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+}
+.tracePages span {
+  margin-right: auto;
+}
+.visitDetails {
+  border-left: 1px solid var(--border);
+  padding: 15px 28px;
+  overflow-wrap: anywhere;
+}
+.visitDetails button {
+  white-space: normal;
+  text-align: left;
+  justify-content: flex-start;
+  color: var(--accent);
+  padding-left: 0;
+}
+.visitDetails .primaryAction {
+  padding: 8px 12px;
+}
+.visitDetails h3 {
+  font-size: 12px;
+  text-transform: uppercase;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  margin: 15px 0 5px;
+}
+.visitDetails h2 {
+  font: 600 18px var(--mono);
+  margin: 8px 0;
+}
+.visitDetails code {
+  font: 13px var(--mono);
+}
+.visitDetails p {
+  margin: 6px 0;
+  font-size: 13px;
+}
+.visitDetails .hint {
+  color: var(--muted);
+  margin-top: 16px;
+}
+.visitDetails .pathStep {
+  font: 12px var(--mono);
+  padding-block: 5px;
+}
+.visitDetails .row {
+  flex-wrap: wrap;
+}
+@media (max-width: 820px) {
+  .traceBody {
+    flex-direction: column;
+  }
+  .traceHeading {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding: 9px 12px;
+  }
+  .traceHeading span {
+    width: 100%;
+    font-size: 12px;
+  }
+  .visitDetails {
+    border-top: 1px solid var(--border);
+    padding: 4px 14px;
+  }
+  .traceSearch,
+  .tracePages {
+    padding: 6px;
+    gap: 4px;
+  }
+  .visit {
+    padding: 8px;
+    gap: 6px;
+  }
+  .traceSearch select {
+    max-width: 44%;
+  }
+}
+@media (max-width: 500px) {
+  .with-trace .brand,
+  .with-trace #fullscreen {
+    display: none;
+  }
+  .with-trace nav button {
+    font-size: 11px;
+    padding-inline: 3px;
+  }
+}

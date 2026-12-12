@@ -157,6 +157,7 @@ JVH <span>Schema docs</span></a>
 {% for node in doc.roots %}{{ card(node,true) }}{% endfor %}
 <section id="diagnostics"><h2>Diagnostics</h2>
 {% if doc.diagnostics %}<ul>{% for item in doc.diagnostics %}<li class="warn">{{ item }}</li>{% endfor %}</ul>
+{% elif doc.trace %}<p>No schema diagnostics. {{ doc.trace.name }} is {{ 'valid' if doc.trace.valid else 'invalid' }}. See Trace for the {{ doc.trace.steps|length }} evaluation visits.</p>
 {% else %}<p>No diagnostics. JVH explains schema text without validating instances.</p>{% endif %}
 </section>
 <section id="resources"><h2>Resources</h2>

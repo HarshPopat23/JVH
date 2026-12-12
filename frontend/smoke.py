@@ -134,10 +134,62 @@ def check(browser, fallback, html):
     page.close()
 
 
+def check_trace(browser, html, expected):
+    page = browser.new_page(offline=True, viewport={"width": 1366, "height": 820})
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)[:240]))
+    page.on(
+        "console",
+        lambda msg: errors.append(msg.text[:240]) if msg.type == "error" else None,
+    )
+    page.set_default_timeout(12000)
+    loc = page.locator
+    page.goto(html.resolve().as_uri())
+    loc(".visit").first.wait_for()
+    assert loc("#trace").get_attribute("aria-pressed") == "true"
+    assert loc(".traceHeading div").inner_text().strip() == (
+        "Valid" if expected else "Invalid"
+    )
+    search = page.get_by_label("Search trace")
+    search.fill("/locked/owner")
+    assert loc(".visit").count() == 1
+    assert "locked#/$defs/actor" in loc(".visitDetails").inner_text()
+    page.get_by_text("Compare scopes").click()
+    loc(".card").first.wait_for()
+    assert "locked#/$defs/actor" in loc("#inspect h3 + button").inner_text()
+    loc("#trace").click()
+    filters = page.get_by_label("Filter visits")
+    if expected:
+        search.fill("if → then")
+        filters.select_option(label="Decisions")
+        assert "if → then" in loc(".visitDetails").inner_text()
+        assert loc(".visitDetails h2").inner_text() == "/audit"
+        search.fill("if → else")
+        assert "if → else" in loc(".visitDetails").inner_text()
+        assert loc(".visitDetails h2").inner_text() == "/base"
+    else:
+        loc(".failedChild button").click()
+        assert loc(".visitDetails h2").inner_text() == "/locked/owner/verified"
+        assert "Failed · const" in loc(".visitDetails").inner_text()
+        assert "true" in loc(".constraint").inner_text()
+    search.fill("")
+    filters.select_option(label="All visits")
+    page.get_by_role("button", name="Next", exact=True).click()
+    assert loc(".visit").first.get_attribute("id") == "visit-60"
+    page.set_viewport_size({"width": 375, "height": 780})
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    page.get_by_text("View in graph").click()
+    loc("#inspect").wait_for()
+    assert not errors, errors[:3]
+    print("Verified trace", html.name)
+    page.close()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("html", type=Path)
     parser.add_argument("--chromium")
+    parser.add_argument("--traces", nargs=2, type=Path, metavar=("VALID", "INVALID"))
     args = parser.parse_args()
     with sync_playwright() as p:
         for fallback in (False, True):
@@ -146,4 +198,7 @@ if __name__ == "__main__":
                 args=["--disable-webgl" if fallback else "--enable-unsafe-swiftshader"],
             )
             check(browser, fallback, args.html)
+            if args.traces:
+                check_trace(browser, args.traces[0], True)
+                check_trace(browser, args.traces[1], False)
             browser.close()

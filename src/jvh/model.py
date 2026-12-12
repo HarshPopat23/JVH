@@ -16,6 +16,7 @@ class Options:
     auto_contexts: bool = False
     entries: Sequence[str] = ()
     graph: bool = False
+    instance: Path | str | None = None
 
 
 @dataclass
@@ -109,6 +110,33 @@ def identifier(*parts):
     return "s-" + sha256("\0".join(parts).encode()).hexdigest()[:24]
 
 
+@dataclass(slots=True)
+class TraceStep:
+    node: Node
+    pointer: str
+    parent: int | None
+    via: str
+    scope: int
+    failure: str = ""
+    checks: list[str] = field(default_factory=list)
+    decisions: list[str] = field(default_factory=list)
+
+    @property
+    def valid(self):
+        return not self.failure
+
+
+@dataclass
+class ExecutionTrace:
+    name: str
+    steps: list[TraceStep] = field(default_factory=list)
+    scopes: dict[int, dict[str, Node | None]] = field(default_factory=dict)
+
+    @property
+    def valid(self):
+        return self.steps[0].valid
+
+
 @dataclass
 class Document:
     sources: list[Path] = field(default_factory=list)
@@ -118,3 +146,4 @@ class Document:
     diagnostics: list[str] = field(default_factory=list)
     discovery: Discovery | None = None
     source_text: dict[Path, str] = field(default_factory=dict)
+    trace: ExecutionTrace | None = None

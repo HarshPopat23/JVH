@@ -58,4 +58,4 @@ export function indexSchema(data: Data) {
 }
 export type Workspace = ReturnType<typeof indexSchema>;
 export type Scope = { site: number; choice: number };
-export type Mode = "graph" | "scope" | "docs";
+export type Mode = "graph" | "scope" | "docs" | "trace";

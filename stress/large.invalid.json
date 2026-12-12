@@ -1,0 +1,6 @@
+{
+  "locked": {
+    "kind": "orders-intake",
+    "owner": {"id": "lead", "verified": false}
+  }
+}

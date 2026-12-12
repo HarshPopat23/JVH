@@ -16,6 +16,7 @@ import {
   type Scope,
   type Mode,
 } from "./workspace";
+import { TraceView } from "./components/TraceView";
 import { NavigationBar } from "./components/NavigationBar";
 import { GraphView } from "./components/GraphView";
 import { NodeDetails } from "./components/NodeDetails";
@@ -44,7 +45,14 @@ function App({ model }: { model: Workspace }) {
   );
   const [docs, setDocs] = useState<string | null>(null);
   const [hasBook, setBook] = useState(false);
-  const mode: Mode = docs !== null ? "docs" : scope ? "scope" : "graph";
+  const [tracing, setTracing] = useState(!!model.trace);
+  const mode: Mode = tracing
+    ? "trace"
+    : docs !== null
+      ? "docs"
+      : scope
+        ? "scope"
+        : "graph";
   const route = useMemo(
     () =>
       scope
@@ -67,6 +75,7 @@ function App({ model }: { model: Workspace }) {
     setDocs(null);
   }, []);
   function jump(id: number, details = true) {
+    setTracing(false);
     let p = id;
     while (p >= 0 && p !== root) p = graph[p].parent;
     setPosition({
@@ -79,6 +88,7 @@ function App({ model }: { model: Workspace }) {
     setDocs(null);
   }
   function explore(site: number, choice = 0) {
+    setTracing(false);
     if (!model.dynamic(site)?.choices.length) return;
     setPosition({ root, scope: { site, choice }, card: -1, action: "reveal" });
     inspect(true);
@@ -97,6 +107,11 @@ function App({ model }: { model: Workspace }) {
     setDocs(target);
   }
   function tab(next: Mode) {
+    setTracing(next === "trace");
+    if (next === "trace") {
+      setDocs(null);
+      return;
+    }
     if (next === "docs") book();
     else if (next === "graph") {
       if (scope) jump(selected);
@@ -182,7 +197,15 @@ function App({ model }: { model: Workspace }) {
         choose={(id) => (scope ? explore(id) : jump(id))}
         highlight={highlight}
       />
-      <main id="work" hidden={mode === "docs"}>
+      {model.trace && (
+        <TraceView
+          model={model}
+          visible={tracing}
+          jump={jump}
+          explore={explore}
+        />
+      )}
+      <main id="work" hidden={mode === "docs" || tracing}>
         {source && (
           <>
             <SourcePane

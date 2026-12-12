@@ -45,6 +45,12 @@ def main(argv=None):
     )
     doc.add_argument("schema", type=Path)
     doc.add_argument(
+        "--instance",
+        type=Path,
+        metavar="PATH",
+        help="trace one JSON instance against a Draft 2020-12 schema (implies --graph, exit 1 if invalid)",
+    )
+    doc.add_argument(
         "--graph",
         "--all",
         action="store_true",
@@ -101,12 +107,20 @@ def main(argv=None):
             auto_contexts=args.auto_contexts,
             entries=args.entry,
             graph=args.graph,
+            instance=args.instance,
         )
         document = build_document(args.schema, options=options)
         if result := document.discovery:
             status = "complete" if result.complete else "incomplete"
             print(
                 f"Discovery {status} · {result.states} states · {result.sites} sites · {result.selections} selections",
+                file=sys.stderr,
+            )
+        if trace := document.trace:
+            outcome = "valid" if trace.valid else "invalid"
+            count = sum(s.via == "$dynamicRef" for s in trace.steps)
+            print(
+                f"Instance {outcome} · {len(trace.steps)} visits · {count} dynamic references",
                 file=sys.stderr,
             )
         for warning in document.diagnostics:
@@ -124,4 +138,4 @@ def main(argv=None):
                 raise webbrowser.Error("no available browser")
         except (webbrowser.Error, OSError, ValueError, RuntimeError) as exc:
             print(f"warning: could not open {output} ({exc})", file=sys.stderr)
-    return 0
+    return 1 if trace and not trace.valid else 0

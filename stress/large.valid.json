@@ -1,0 +1,31 @@
+{
+  "base": {
+    "kind": "orders-intake",
+    "owner": {"id": "operator"},
+    "target": {"code": "us-east-1"},
+    "version": 1,
+    "teamCode": "docs-team",
+    "mode": "manual"
+  },
+  "audit": {
+    "kind": "orders-intake",
+    "owner": {"id": "auditor", "team": "review"},
+    "mode": "scheduled",
+    "availability": {"start": 5, "duration": 20}
+  },
+  "strict": {
+    "kind": "orders-intake",
+    "owner": {"id": "supervisor", "role": "reviewer"},
+    "target": {"code": "us-east-1", "tier": "prod"}
+  },
+  "locked": {
+    "kind": "orders-intake",
+    "owner": {"id": "lead", "verified": true},
+    "mode": "scheduled",
+    "availability": {"start": 60, "duration": 30, "timezone": "UTC"},
+    "next": {
+      "kind": "orders-decode",
+      "owner": {"id": "child", "verified": true}
+    }
+  }
+}

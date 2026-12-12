@@ -78,3 +78,29 @@ scope**. Search for `stage-orders-intake.next` in **Graph** to follow a cycle.
 Run `python stress/check_large.py` to replay all 102,456 selections against
 the independent resolver. See the [browser check](../frontend/README.md)
 to exercise the UI offline.
+
+### Instance-aware checks
+
+The two `large.*.json` instance samples exercise the enterprise root. The
+original `valid.json` and `invalid.json` target the smaller workflow schema.
+Run these checks from the repository root.
+
+```powershell
+python stress/check_trace.py
+python -m jvh doc stress/large.schema.json --instance stress/large.valid.json --strict -o valid-trace.html
+python -m jvh doc stress/large.schema.json --instance stress/large.invalid.json --strict -o invalid-trace.html
+```
+
+The invalid sample intentionally exits with code 1. Its locked owner has
+`verified` set to false. Both reports are usable. The check validates the
+two instances separately with a preloaded offline registry and replays each
+visited reference from its parent resolver. It checks all four owner targets,
+zone binding, nested stage and both conditional arms.
+
+For the optional Playwright check, generate `schema-doc.html` with `--all` as
+above and run the following after installing the browser dependencies in the
+[explorer guide](../frontend/README.md).
+
+```powershell
+python frontend/smoke.py schema-doc.html --traces valid-trace.html invalid-trace.html
+```

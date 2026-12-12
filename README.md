@@ -36,18 +36,18 @@ expandable sections, reference links and raw JSON work without JavaScript.
 | `--register URI=PATH` | Repeat to supply local files, including metaschemas. Quote the whole argument if it contains spaces. Use an absolute retrieval URI without a fragment. |
 | `--keywords PATH` | JSON object mapping custom names to plain descriptions, e.g. `{"x-owner":"Team responsible for this field."}`. No imported code or custom assertion evaluation. |
 | `--graph`, `--all` | Open the interactive graph with Documentation and Dynamic scope tabs. Both flags produce the same offline HTML. |
+| `--instance PATH` | Evaluate a JSON instance against one Draft 2020-12 entry and open the explorer on the execution trace. Implies `--graph`. |
 | `--auto-contexts` | Discover reachable dynamic scopes for Draft 2020-12. |
 | `--entry URI` | Choose a resource as a starting point. Repeat for multiple entries. Implies automatic discovery. |
 | `--contexts PATH` | Show verified paths to particular 2020-12 dynamic reference sites. |
 | `--strict` | Any diagnostic suppresses both writing and opening, preserving any previous output. |
 
 Exit **0** means the page was written, including partial results and browser
-warnings. **2** indicates usage, input, limit or file errors. **3** means strict
+warnings. **1** means the instance failed validation and the HTML trace was written. **2** indicates usage, input, limit or file errors. **3** means strict
 mode stopped on a diagnostic. Diagnostics include unresolved or ambiguous
 references, unknown dialects, unsupported required vocabularies, 2019-09
 recursive keywords and disconnected contexts. A display-only keyword by itself
-does not trigger strict mode. JVH performs some structural checks, not full
-metaschema validation.
+does not trigger strict mode. Ordinary documentation performs structural checks. Instance tracing also checks the Draft 2020-12 metaschema.
 
 An object containing only unfamiliar keys may be data. JVH warns when it sees
 no familiar schema keywords or extension prefixes. Pass the schema describing
@@ -97,6 +97,69 @@ The explorer needs JavaScript, Web Workers and `DecompressionStream` in a
 modern browser. It uses WebGL 2 with a Canvas 2D fallback. All schema files,
 source lines and documentation are embedded in the output. Review the file
 before sharing. The same input and discovery limits apply to both formats.
+
+## Trace an instance
+
+Run these commands from the repository root. Each creates a single offline
+HTML file with Trace, Graph, Dynamic scope and Documentation. The examples
+use the same 114,778-line schema and need no contexts file.
+
+```powershell
+python -m jvh doc .\stress\large.schema.json --instance .\stress\large.valid.json --strict -o .\valid-trace.html --open
+python -m jvh doc .\stress\large.schema.json --instance .\stress\large.invalid.json --strict -o .\invalid-trace.html --open
+```
+
+- **Dynamic references** shows each actual lookup, including repeated visits.
+  Search for `/locked/owner`. The initial actor in `core` is overridden by
+  the actor in `profiles/locked`. **Compare scopes** opens the equivalent
+  discovered scope. **Execution path** shows the exact sequence of visits.
+- **Decisions** shows conditional choices, matching alternatives and
+  `contains` counts. In the valid example, `/audit` takes `then` and
+  `/base` takes `else`.
+- **Failed visits** includes rejected alternatives and failed conditions.
+  These can occur in a valid run. Use the overall verdict at the top. In
+  the invalid example, click **Failed child** to see the `const` failure
+  at `/locked/owner/verified`. The CLI writes the report and exits with
+  code 1 even with `--strict`.
+- **All visits** lists schema evaluations in entry order. Select a visit to
+  see its local result, its parent chain and its source lines. **View in
+  graph** opens the corresponding schema node.
+
+JVH starts at the root or one explicit `--entry`. The trace records JVH's
+evaluation order. It checks local assertions and object fields before
+following references, stops a failing schema at its first failed keyword,
+and checks every branch of a reached `allOf`, `anyOf` or `oneOf`. Other
+validators may use a different order. Only the applicable conditional arm
+runs. Successful evaluations supply annotations for the unevaluated rules.
+
+The trace contains the instance filename and escaped JSON Pointer paths,
+which can expose property names. JVH does not embed the instance document.
+Registered schemas and their source text remain embedded.
+
+Tracing requires a complete Draft 2020-12 graph. Custom dialects, missing
+references and cycles without progress stop the build. Format and content
+are annotations. Patterns use Python's `regex` engine with a one-second
+timeout per match. Its syntax can differ from ECMAScript. Limits include
+250,000 visits, 160 active visits, 32 Mi characters of instance pointers and
+4,300 digits per `multipleOf` coefficient. Input and discovery limits still
+apply. An incomplete evaluation fails without replacing the output.
+
+```python
+from jvh import Options, build_document
+
+doc = build_document(
+    "stress/large.schema.json",
+    options=Options(instance="stress/large.valid.json"),
+)
+print(doc.trace.valid)
+for step in doc.trace.steps:
+    if step.via == "$dynamicRef":
+        print(step.pointer, step.node.uri, step.node.relative, step.valid)
+```
+
+Each step has a zero-based `parent` index or `None` at the root. Its `scope`
+indexes `doc.trace.scopes`. Use the parent step's scope for the bindings
+in effect immediately before a reference lookup.
 
 ## Discover dynamic contexts
 
@@ -183,10 +246,10 @@ takes a branch.
 | Draft 7, 2019-09 and 2020-12 | Boolean schemas, local required status, type unions, string and numeric constraints, object and array bounds, patterns, additional properties, contains, compositions, conditionals, examples, defaults, enum, read/write annotations. Parent and branch constraints stay separate. |
 | Draft 7 | Tuple `items`, `additionalItems`, `definitions`, `dependencies`, fragment IDs and ignored siblings of `$ref`. |
 | Draft 2019-09 | Legacy tuples, `$defs`, anchors, adjacent references, dependent and unevaluated rules, contains bounds, deprecation. `$recursiveRef` and `$recursiveAnchor` are display only. |
-| Draft 2020-12 | `prefixItems` and trailing `items`, dependent and unevaluated rules, contains bounds, automatic dynamic scope discovery and supplied paths. |
+| Draft 2020-12 | `prefixItems` and trailing `items`, dependent and unevaluated rules, contains bounds, automatic dynamic scope discovery, supplied paths and instance tracing. |
 | Partial support | Local explanations describe rules without computing successful branches, evaluated locations or inferred types. Format and content metadata are displayed without checking or decoding values. |
 | Display only | Unknown dialects, unfamiliar keywords and custom vocabularies preserve raw values. JVH never walks example, default, enum or extension payloads as schemas. |
-| Outside scope | Instance validation in the CLI, generated examples, Markdown, data-to-schema inference, remote retrieval, custom validators and execution traces. |
+| Outside scope | Generated examples, Markdown, data-to-schema inference, remote retrieval and custom validators. |
 
 JVH indexes documented schema positions by retrieval URI, local file URI
 and canonical identifier. A second registration of one path adds an alias.
@@ -238,8 +301,8 @@ python -m pip wheel . --no-deps --wheel-dir dist
 ```
 
 The tests run without a browser. They use `jsonschema` with an offline registry
-as an independent check of the tree example. The runtime only builds
-documentation.
+as an independent check of the tree example. Run `python stress/check_trace.py`
+to compare large-instance verdicts and replay reference visits offline.
 
 The tree fixtures adapt the JSON Schema Test Suite's
 [“strict-tree schema, guards against misspelled properties (2020)” case](https://github.com/json-schema-org/JSON-Schema-Test-Suite/blob/c03f61e290a7f2d36f31ec16d2570c391c594797/validation/tests/dynamicRef.json)

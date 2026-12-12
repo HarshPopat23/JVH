@@ -95,3 +95,18 @@ def test_draft7_reference_and_unresolved_strict(tmp_path):
     output.write_text("keep")
     assert main(["doc", str(schema), "--graph", "--strict", "-o", str(output)]) == 3
     assert output.read_text() == "keep"
+
+
+def test_trace_payload_and_documentation_verdict(tmp_path):
+    data = tmp_path / "instance.json"
+    data.write_text('{"children": "do not embed this value"}')
+    doc = build_document(EXAMPLES / "tree.json", options=Options(instance=data))
+    page = render_html(doc)
+    payload = unpack(page, "data")
+    book = unpack(page, "book")
+    assert "do not embed this value" not in payload + book
+    trace = json.loads(payload)["trace"]
+    assert not trace["valid"]
+    assert trace["steps"][-1]["pointer"] == "/children"
+    assert trace["steps"][-1]["failure"] == "type"
+    assert "instance.json is invalid" in book

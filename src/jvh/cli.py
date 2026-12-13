@@ -7,6 +7,7 @@ from tempfile import NamedTemporaryFile
 
 from . import Options, build_document
 from .render import render_chunks
+from .site import IncompleteDocumentation
 
 
 def registration(value):
@@ -41,15 +42,57 @@ def write_page(path, chunks, sources):
     return output
 
 
+def open_browser(uri, label=None):
+    try:
+        if not webbrowser.open(uri):
+            raise webbrowser.Error("no available browser")
+    except (webbrowser.Error, OSError, ValueError, RuntimeError) as exc:
+        print(f"warning: could not open {label or uri} ({exc})", file=sys.stderr)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
         prog="jvh",
         description="Offline JSON Schema documentation (default Draft 2020-12)",
     )
-    doc = parser.add_subparsers(required=True).add_parser(
-        "doc", help="build a searchable HTML document"
+    commands = parser.add_subparsers(required=True, dest="command")
+    check = commands.add_parser(
+        "check-links", help="check local documentation links and fragments"
     )
-    doc.add_argument("schema", type=Path)
+    check.add_argument("directory", type=Path)
+    doc = commands.add_parser("doc", help="build searchable schema documentation")
+    doc.add_argument(
+        "schema", nargs="+", help="schema files, folders or quoted glob patterns"
+    )
+    doc.add_argument("--examples-format", choices=("json", "yaml"), default="json")
+    doc.add_argument(
+        "--check-examples",
+        action="store_true",
+        help="validate schema-authored examples where executable semantics are known",
+    )
+    doc.add_argument("--config", type=Path, help="publishing configuration JSON")
+    doc.add_argument("--layout", choices=("reference", "expanded", "compact"))
+    doc.add_argument(
+        "--version",
+        help="publish a named schema version with navigation to other versions (implies --site)",
+    )
+    doc.add_argument(
+        "--watch",
+        action="store_true",
+        help="rebuild and refresh a loopback-only local site preview",
+    )
+    doc.add_argument(
+        "--port", type=int, default=8000, help="local preview port (default 8000)"
+    )
+    doc.add_argument(
+        "--per-resource",
+        action="store_true",
+        help="publish a separate page for each identified resource (implies --site)",
+    )
+    doc.add_argument(
+        "--site", action="store_true", help="publish an indexed documentation directory"
+    )
+    doc.add_argument("--format", choices=("html", "markdown"), default="html")
     doc.add_argument(
         "--unlimited",
         action="store_true",
@@ -71,8 +114,8 @@ def main(argv=None):
         "-o",
         "--output",
         type=Path,
-        default=Path("schema-doc.html"),
-        help="default: schema-doc.html",
+        default=None,
+        help="output file or site directory (defaults: schema-doc.html, schema-doc.md, schema-docs)",
     )
     doc.add_argument(
         "--open", action="store_true", help="open the completed local file"
@@ -110,6 +153,33 @@ def main(argv=None):
     )
     args = parser.parse_args(argv)
     try:
+        if args.command == "check-links":
+            from .links import check_links
+
+            count = check_links(args.directory)
+            print(f"LINKS_OK: {count} pages")
+            return 0
+        batch = (
+            args.watch
+            or args.site
+            or args.version is not None
+            or args.per_resource
+            or len(args.schema) > 1
+            or Path(args.schema[0]).is_dir()
+            or any(c in args.schema[0] for c in "*?[")
+        )
+        if args.output is None:
+            args.output = Path(
+                "schema-docs"
+                if batch
+                else (
+                    "schema-doc.md" if args.format == "markdown" else "schema-doc.html"
+                )
+            )
+        if args.format == "markdown" and (args.graph or args.instance):
+            raise ValueError(
+                "Markdown export cannot contain an interactive graph or instance trace"
+            )
         options = Options(
             args.dialect,
             args.register,
@@ -121,7 +191,31 @@ def main(argv=None):
             instance=args.instance,
             unlimited=args.unlimited,
         )
-        document = build_document(args.schema, options=options)
+        from .publishing import load_publishing
+
+        publishing = load_publishing(args)
+        if not 0 <= args.port <= 65535:
+            raise ValueError("preview port must be between 0 and 65535")
+        if args.watch:
+            if args.graph or args.instance:
+                raise ValueError("--watch publishes docs; omit --graph and --instance")
+            from .preview import serve
+
+            return serve(args, options)
+        if batch:
+            if args.graph or args.instance:
+                raise ValueError(
+                    "batch publishing does not accept --graph or --instance"
+                )
+            from .site import run
+
+            output = run(args, options, publishing)
+            print(output, flush=True)
+            if args.open:
+                open_browser(output.as_uri(), output)
+            return 0
+        document = build_document(Path(args.schema[0]), options=options)
+        document.sources.extend(publishing.dependencies)
         if result := document.discovery:
             status = "complete" if result.complete else "incomplete"
             print(
@@ -139,7 +233,19 @@ def main(argv=None):
             print(f"warning: {warning}", file=sys.stderr)
         if args.strict and document.diagnostics:
             return 3
-        output = write_page(args.output, render_chunks(document), document.sources)
+        if args.format == "markdown":
+            from .publishing import markdown_document
+
+            output = write_page(
+                args.output, [markdown_document(document, publishing)], document.sources
+            )
+        else:
+            output = write_page(
+                args.output, render_chunks(document, publishing), document.sources
+            )
+    except IncompleteDocumentation as exc:
+        print(f"jvh: {exc}", file=sys.stderr)
+        return 3
     except MemoryError:
         print("jvh: insufficient memory to finish this document", file=sys.stderr)
         return 2
@@ -148,9 +254,5 @@ def main(argv=None):
         return 2
     print(output, flush=True)
     if args.open:
-        try:
-            if not webbrowser.open(output.as_uri()):
-                raise webbrowser.Error("no available browser")
-        except (webbrowser.Error, OSError, ValueError, RuntimeError) as exc:
-            print(f"warning: could not open {output} ({exc})", file=sys.stderr)
+        open_browser(output.as_uri(), output)
     return 1 if trace and not trace.valid else 0

@@ -4,6 +4,7 @@ from jinja2 import Environment, PackageLoader, StrictUndefined
 from . import deepjson
 from .explain import LABELS, group_meaning
 from .model import Document
+from .publishing import Publishing, example_results, rich_description
 
 
 def by_target(ref):
@@ -13,11 +14,11 @@ def by_target(ref):
     return groups
 
 
-def render_html(document: Document) -> str:
-    return "".join(render_chunks(document))
+def render_html(document: Document, publishing=None) -> str:
+    return "".join(render_chunks(document, publishing))
 
 
-def render_chunks(document: Document):
+def render_chunks(document: Document, publishing=None):
     """Generate incrementally so the CLI never needs a second complete page."""
     env = Environment(
         loader=PackageLoader("jvh", "assets"),
@@ -26,6 +27,14 @@ def render_chunks(document: Document):
         trim_blocks=True,
         lstrip_blocks=True,
     )
+    from .yamlio import dumps as yaml_dumps
+
+    env.filters["example"] = (
+        yaml_dumps
+        if publishing and publishing.examples_format == "yaml"
+        else lambda value: simplejson.dumps(value, indent=2, ensure_ascii=False)
+    )
+    env.filters["markdown"] = rich_description
     env.filters["pretty"] = lambda v: simplejson.dumps(v, indent=2, ensure_ascii=False)
     if document.unlimited:
         env.filters["pretty"] = deepjson.dumps
@@ -34,6 +43,16 @@ def render_chunks(document: Document):
     # every card in the HTML, including when JavaScript is unavailable.
     paged = 256 if document.unlimited and document.source_text else 0
     context = {
+        "examples": lambda node: example_results(
+            (
+                publishing.validation_document
+                if publishing and publishing.validation_document
+                else document
+            ),
+            node,
+            bool(publishing and publishing.check_examples),
+        ),
+        "publishing": publishing or Publishing(),
         "paged": paged,
         "doc": document,
         "encode": deepjson.encode,

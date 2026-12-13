@@ -1,8 +1,12 @@
 # JVH
 
-Turn a local JSON Schema into one searchable HTML file. JVH runs on Python 3.11+
+Turn local JSON/YAML Schemas into searchable HTML, Markdown or a static documentation site. JVH runs on Python 3.11+
 and opens the result directly from disk. It needs no server, CDN or network
 access to build or view documentation.
+
+See [publishing documentation](docs/publishing.md) for batch inputs, safe Markdown
+descriptions/export, layouts, branding, example checking, YAML, multi-page sites,
+print/PDF styles, GitHub Pages automation, live preview and version navigation.
 
 ## Quick start
 

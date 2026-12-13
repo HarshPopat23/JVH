@@ -56,6 +56,17 @@ class Inputs:
             )
         try:
             text = data.decode("utf-8-sig")
+            yaml_input = path.suffix.lower() in {".yaml", ".yml"}
+            if yaml_input:
+                from .yamlio import loads
+
+                value = loads(text)
+                check_depth(value)
+                if retain:
+                    self.document.source_text[path] = simplejson.dumps(
+                        value, indent=2, use_decimal=True
+                    )
+                return value
             if retain:
                 self.document.source_text[path] = text
             if self.document.unlimited:
@@ -70,5 +81,7 @@ class Inputs:
         except RecursionError:
             raise ValueError(f"{path}: JSON depth exceeds {MAX_DEPTH}") from None
         except (ValueError, ArithmeticError) as exc:
-            raise ValueError(f"{path}: invalid JSON: {exc}") from None
+            raise ValueError(
+                f"{path}: invalid {'YAML' if path.suffix.lower() in {'.yaml', '.yml'} else 'JSON'}: {exc}"
+            ) from None
         return value

@@ -1,0 +1,43 @@
+name: Publishing checks
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  python:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python: '3.11'
+          - os: ubuntu-latest
+            python: '3.12'
+          - os: windows-latest
+            python: '3.12'
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -c requirements-publishing.txt '.[test]'
+      - run: python -m pytest -q
+  browser-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install -c requirements-publishing.txt . build playwright
+      - run: npm ci
+        working-directory: frontend
+      - run: node --test frontend/graph.test.mjs
+      - run: python scripts/check_publishing_wheel.py
+      - run: python -m playwright install --with-deps chromium
+      - run: python scripts/check_publishing_browser.py

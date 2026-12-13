@@ -8,7 +8,7 @@ version = "0.2.0"
 description = "Searchable, offline documentation for JSON Schema"
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = ["Jinja2>=3.1.6", "simplejson>=3.19", "referencing>=0.36", "jsonschema>=4.23,<5", "regex>=2024.5"]
+dependencies = ["Jinja2>=3.1.6", "simplejson>=3.19", "referencing>=0.36", "jsonschema>=4.23,<5", "regex>=2024.5", "markdown-it-py>=3,<5", "nh3>=0.3,<1", "PyYAML>=6,<7"]
 
 [project.optional-dependencies]
 test = ["pytest>=8"]

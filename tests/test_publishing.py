@@ -205,7 +205,8 @@ def test_yaml_input_graph_examples_and_rejections(tmp_path):
         assert main(["doc", str(path), "-o", str(out)]) == 2
 
 
-def test_multipage_resources_references_and_search(tmp_path):
+@pytest.mark.parametrize("unlimited", [False, True])
+def test_multipage_resources_references_and_search(tmp_path, unlimited):
     from jvh.cli import main
 
     source = schema(
@@ -218,9 +219,16 @@ def test_multipage_resources_references_and_search(tmp_path):
         },
     )
     out = tmp_path / "site"
-    assert main(["doc", str(source), "--per-resource", "-o", str(out)]) == 0
+    assert (
+        main(
+            ["doc", str(source), "--per-resource", "-o", str(out)]
+            + (["--unlimited"] if unlimited else [])
+        )
+        == 0
+    )
     pages = list(out.glob("schema-*.html"))
     assert len(pages) == 2
+    assert all("<h1>" in page.read_text() for page in pages)
     root = next(
         p
         for p in pages

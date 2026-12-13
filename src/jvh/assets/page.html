@@ -175,7 +175,7 @@
 <div id="chapter" data-size="{{ paged }}"></div>
 {% elif doc.unlimited %}
 {# Avoid recursive macros and the browser's DOM nesting limit. #}
-{% for node in doc.nodes %}{{ card(node,not node.pointer) }}{% endfor %}
+{% for node in doc.nodes %}{{ card(node,node in doc.roots) }}{% endfor %}
 {% else %}
 {% for node in doc.roots %}{{ card(node,true) }}{% endfor %}
 {% endif %}

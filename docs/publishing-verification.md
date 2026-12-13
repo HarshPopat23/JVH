@@ -17,7 +17,7 @@ implemented and its focused tests run before moving to the next feature.
 | Deterministic repeated builds and link-checker negative controls | Passed |
 | Watch rebuild, error recovery, HTTP revision endpoint and cleanup | Passed |
 | Version preservation, labels, navigation and traversal rejection | Passed |
-| Complete Python regression suite | 193 passed (20 publishing cases) |
+| Complete Python regression suite | 194 passed (21 publishing cases) |
 | Existing frontend graph tests | Passed |
 | Fresh wheel installation outside the checkout | Passed |
 | Changed Python code lint/format | Passed |

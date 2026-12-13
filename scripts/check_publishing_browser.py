@@ -83,7 +83,8 @@ def check(browser_path):
                 "(image) => image.complete && image.naturalWidth > 0"
             )
             page.locator("#search").fill("total")
-            assert page.locator("#matches").inner_text().startswith("1 match")
+            # The root description and the total field both match.
+            assert page.locator("#matches").inner_text() == "2 matches"
             page.emulate_media(media="print")
             assert (
                 page.locator("aside").evaluate(
@@ -96,7 +97,8 @@ def check(browser_path):
             page.emulate_media(media="screen")
             page.goto((site / "index.html").as_uri())
             page.locator("#site-query").fill("total")
-            assert page.locator("#site-results a").count() == 2
+            # Both matching nodes are indexed in each of the two versions.
+            assert page.locator("#site-results a").count() == 4
             page.locator("#site-results a").first.click()
             assert page.locator('nav[aria-label="Schema versions"]').count() == 1
             assert page.locator('nav[aria-label="Schema versions"] a').count() == 2

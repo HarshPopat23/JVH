@@ -40,16 +40,16 @@ def test_dialect_and_strict(tmp_path, monkeypatch, capsys):
     source.write_text('{"$ref":"https://missing.test"}')
     assert main(["doc", "input"]) == 0
     out = Path("schema-doc.html")
-    assert "unregistered resource" in out.read_text()
+    assert "unregistered resource" in out.read_text(encoding="utf-8")
     out.write_text("previous")
     monkeypatch.setattr("webbrowser.open", lambda *_: pytest.fail("launched"))
     assert main(["doc", "input", "--strict", "--open"]) == 3
-    assert out.read_text() == "previous"
+    assert out.read_text(encoding="utf-8") == "previous"
     source.write_text('{"firstName":"Harsh"}')
     assert main(["doc", "input", "--strict"]) == 3
     assert "instance data" in capsys.readouterr().err
     assert main(["doc", "input", "--dialect", "7", "--strict"]) == 0
-    assert "Draft 7 · fallback" in out.read_text()
+    assert "Draft 7 · fallback" in out.read_text(encoding="utf-8")
     source.write_text('{"x-object":{"$ref":"never"}}')
     assert main(["doc", "input", "--strict"]) == 0
 
@@ -85,16 +85,27 @@ def test_open_after_write(tmp_path, monkeypatch, capsys, mode):
     assert len(opened) == 1
 
 
-def test_overwrite_protection(tmp_path):
+@pytest.mark.parametrize("alias_kind", ["direct", "hard", "symlink"])
+def test_overwrite_protection(tmp_path, alias_kind):
     source, other, sidecar = [tmp_path / n for n in ["src", "other", "keywords"]]
     source.write_bytes(b'{"$ref":"urn:a"}')
     other.write_bytes(b"true")
     sidecar.write_bytes(b"{}")
     original = [f.read_bytes() for f in (source, other, sidecar)]
-    hard, sym = tmp_path / "hard", tmp_path / "soft"
-    hard.hardlink_to(source)
-    sym.symlink_to(other)
-    for path in [source, other, hard, sym, sidecar]:
+    paths = [source, other, sidecar]
+    alias = tmp_path / "alias"
+    if alias_kind == "hard":
+        alias.hardlink_to(source)
+        paths.append(alias)
+    elif alias_kind == "symlink":
+        try:
+            alias.symlink_to(other)
+        except OSError as error:
+            if getattr(error, "winerror", None) == 1314:
+                pytest.skip("Windows account lacks permission to create symlinks")
+            raise
+        paths.append(alias)
+    for path in paths:
         assert (
             main(
                 [
@@ -111,8 +122,10 @@ def test_overwrite_protection(tmp_path):
             == 2
         )
     assert [f.read_bytes() for f in (source, other, sidecar)] == original
-    assert hard.samefile(source)
-    assert sym.is_symlink()
+    if alias_kind == "hard":
+        assert alias.samefile(source)
+    elif alias_kind == "symlink":
+        assert alias.is_symlink()
 
 
 @pytest.mark.parametrize(
@@ -149,6 +162,6 @@ def test_module_entry_and_numbers(tmp_path):
     output = Path(result.stdout.strip())
     assert output.is_absolute()
     html = render_html(build_document(path))
-    assert output.read_text() == html
+    assert output.read_text(encoding="utf-8") == html
     assert "1E+500" in html
     assert "0.12345678901234567890123" in html

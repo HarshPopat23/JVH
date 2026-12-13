@@ -152,6 +152,7 @@ def test_examples_passing_failing_unchecked_and_references(tmp_path):
     assert all(r[1] == "unchecked" for r in example_results(doc, doc.roots[0], False))
     page = render_html(doc, Publishing(check_examples=True))
     assert "Example: passing" in page and "Example: failing" in page
+    assert "See the example labels for validation results and coverage" in page
     for content in [
         {"x-custom": True, "examples": [1]},
         {"$ref": "https://missing.test", "examples": [1]},

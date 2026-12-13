@@ -7,7 +7,7 @@ import tempfile
 import threading
 from pathlib import Path
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 from jvh.cli import main
 from jvh.preview import Watcher, preview_server
@@ -121,8 +121,8 @@ def check(browser_path):
                 changed["title"] = "Updated invoice"
                 source.write_text(json.dumps(changed))
                 assert watcher.tick()
-                page.wait_for_function(
-                    "document.querySelector('h2 + ul').textContent.includes('Updated invoice')"
+                expect(page.locator("h2 + ul")).to_contain_text(
+                    "Updated invoice", timeout=10_000
                 )
             finally:
                 server.shutdown()

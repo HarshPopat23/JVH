@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "title": "Draft 2019-09 profile",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "score": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "children": {
+      "type": "array",
+      "items": {
+        "$recursiveRef": "#"
+      }
+    }
+  },
+  "required": [
+    "name"
+  ],
+  "$recursiveAnchor": true,
+  "examples": [
+    {
+      "name": "Harsh",
+      "score": 3
+    }
+  ]
+}

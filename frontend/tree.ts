@@ -6,7 +6,10 @@ function components(data: Data) {
   const edges = data.nodes.map((n) => [
     ...n.groups
       .filter(
-        ([key]) => !["$defs", "definitions", "contentSchema"].includes(key),
+        ([key]) =>
+          !["$defs", "definitions", "$referenced", "contentSchema"].includes(
+            key,
+          ),
       )
       .flatMap((g) => g[2]),
     ...n.refs.flatMap((r) =>
@@ -162,7 +165,7 @@ export function routeCards(data: Data, site: number, ref: Ref, choice: number) {
     add(
       to,
       prev ? key : "Entry",
-      key === "$dynamicRef"
+      ["$dynamicRef", "$recursiveRef"].includes(key)
         ? "dynamic"
         : key === "$ref"
           ? "reference"

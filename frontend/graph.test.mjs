@@ -71,3 +71,30 @@ assert.deepEqual(
 assert.equal(cards[1].label, field.name);
 assert.equal(cards.find((c) => c.link)?.edge, "cycle");
 console.log("GRAPH_MODEL_PASSED");
+const workspaceBuild = await build({
+  entryPoints: [new URL("./workspace.ts", import.meta.url).pathname],
+  bundle: true,
+  platform: "node",
+  format: "esm",
+  write: false,
+});
+const { indexSchema } = await import(
+  "data:text/javascript;base64," +
+    Buffer.from(workspaceBuild.outputFiles[0].text).toString("base64")
+);
+root.refs = [
+  {
+    key: "$recursiveRef",
+    literal: "#",
+    initial: 0,
+    dynamic: "$recursive",
+    error: "",
+    choices: [[1, 0]],
+  },
+];
+data.routes = [[0, null, "entry", 0, 0]];
+const recursive = indexSchema(data);
+assert.deepEqual(recursive.siteIds, [0]);
+assert.equal(recursive.dynamic(0).key, "$recursiveRef");
+assert.equal(recursive.graph.find((c) => c.link).edge, "cycle");
+console.log("RECURSIVE_GRAPH_PASSED");

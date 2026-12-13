@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Draft 2020-12 profile",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "score": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "children": {
+      "type": "array",
+      "items": {
+        "$dynamicRef": "#node"
+      }
+    }
+  },
+  "required": [
+    "name"
+  ],
+  "$dynamicAnchor": "node",
+  "examples": [
+    {
+      "name": "Harsh",
+      "score": 3
+    }
+  ]
+}

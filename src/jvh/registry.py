@@ -3,7 +3,7 @@
 import re
 from urllib.parse import unquote, urldefrag, urljoin, urlsplit
 
-from .explain import D7, D19, D20, LABELS, escape
+from .explain import D0, D1, D7, D19, D20, LABELS, escape
 
 
 def absolute(base, ref):
@@ -57,10 +57,13 @@ class Index:
                         self.bind(self.resources, alias, node)
         if not isinstance(node.value, dict) or node.dialect not in LABELS:
             return
+        if node.dialect == D19 and node.value.get("$recursiveAnchor") is True:
+            self.dynamic.add((node.uri, ""))
+            self.bind(self.anchors, (node.uri, ""), node)
         if legacy_anchor:
             self.bind(self.anchors, (node.uri, legacy_anchor), node)
         keys = {D7: (), D19: ("$anchor",), D20: ("$anchor", "$dynamicAnchor")}
-        for key in keys[node.dialect]:
+        for key in keys.get(node.dialect, ()):
             if key not in node.value:
                 continue
             name = node.value[key]
@@ -99,9 +102,14 @@ class Index:
         if fragment.startswith("/"):
             node = self.nodes.get((root.source, root.pointer + fragment))
             if node is None:
-                raise ValueError("pointer does not identify a documented schema")
+                node = self.expand(root, fragment)
             return node, ""
         key = (root.uri, fragment)
+        if key not in self.anchors and root.dialect in (D0, D1):
+            if root.value.get("fragmentResolution", "dot-delimited") == "dot-delimited":
+                pointer = "/" + "/".join(escape(token) for token in fragment.split("."))
+                node = self.nodes.get((root.source, root.pointer + pointer))
+                return (node if node is not None else self.expand(root, pointer)), ""
         if key not in self.anchors:
             raise ValueError(f"missing anchor #{fragment} in {root.uri}")
         if self.anchors[key] is None:
@@ -113,6 +121,12 @@ class Index:
             for ref in node.refs:
                 try:
                     ref.initial, name = self.target(node.uri, ref.literal)
+                    if (
+                        ref.key == "$recursiveRef"
+                        and ref.literal == "#"
+                        and (ref.initial.uri, "") in self.dynamic
+                    ):
+                        ref.dynamic = "$recursive"
                     if ref.key == "$dynamicRef":
                         ref.dynamic = name
                 except ValueError as exc:

@@ -130,6 +130,7 @@ class TraceStep:
 @dataclass
 class ExecutionTrace:
     name: str
+    mode: str = "evaluation"
     steps: list[TraceStep] = field(default_factory=list)
     scopes: dict[int, dict[str, Node | None]] = field(default_factory=dict)
 

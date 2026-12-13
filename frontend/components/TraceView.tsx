@@ -29,7 +29,9 @@ export function TraceView({ model, visible, jump, explore }: Props) {
   const { steps, valid } = trace;
   const { nodes, address } = model;
   const dynamic = useMemo(
-    () => steps.filter((s) => s.via === "$dynamicRef").length,
+    () =>
+      steps.filter((s) => ["$dynamicRef", "$recursiveRef"].includes(s.via))
+        .length,
     [steps],
   );
   const children = useMemo(() => {
@@ -52,7 +54,11 @@ export function TraceView({ model, visible, jump, explore }: Props) {
     const result: number[] = [];
     const term = query.trim().toLowerCase();
     steps.forEach((s, i) => {
-      if (filter === "Dynamic references" && s.via !== "$dynamicRef") return;
+      if (
+        filter === "Dynamic references" &&
+        !["$dynamicRef", "$recursiveRef"].includes(s.via)
+      )
+        return;
       if (filter === "Decisions" && !s.decisions.length) return;
       if (filter === "Failed visits" && !s.failure) return;
       const n = nodes[s.node];
@@ -125,6 +131,9 @@ export function TraceView({ model, visible, jump, explore }: Props) {
           {valid ? <CheckCircle2 /> : <CircleX />} {valid ? "Valid" : "Invalid"}
         </div>
         <strong>{trace.name}</strong>
+        {trace.mode === "validator-visits" && (
+          <span>Validator visits · internal annotation probes omitted</span>
+        )}
         <span>
           {steps.length.toLocaleString()} visits · {dynamic.toLocaleString()}{" "}
           dynamic {dynamic === 1 ? "reference" : "references"}

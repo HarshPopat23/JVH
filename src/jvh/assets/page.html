@@ -65,9 +65,9 @@
 <h3>{{ ref.key }} <code>{{ ref.literal|pretty }}</code></h3>
 <dl><dt>Base URI</dt><dd>{{ n.uri }}</dd>
 <dt>Initial target</dt><dd>{% if ref.initial %}{{ target(ref.initial) }}{% else %}<span class="warn">Unresolved · {{ ref.error }}</span>{% endif %}</dd></dl>
-{% if ref.dynamic %}<p>Context dependent · the outermost matching dynamic anchor in scope can replace the initial target.</p>
-{% elif ref.key == '$dynamicRef' and ref.initial %}<p>Static target · this fragment does not identify a dynamic anchor.</p>{% endif %}
-{% if doc.discovery and ref.key == '$dynamicRef' %}{{ automatic(ref) }}{% endif %}
+{% if ref.dynamic %}<p>Context dependent · {% if ref.key == '$recursiveRef' %}the recursive target follows the contiguous chain of resources with recursive anchors.{% else %}the outermost matching dynamic anchor in scope can replace the initial target.{% endif %}</p>
+{% elif ref.key in ('$dynamicRef', '$recursiveRef') and ref.initial %}<p>Static target · this fragment does not identify a dynamic anchor.</p>{% endif %}
+{% if doc.discovery and ref.key in ('$dynamicRef', '$recursiveRef') %}{{ automatic(ref) }}{% endif %}
 </section>
 {% endfor %}
 {% for c in n.contexts %}

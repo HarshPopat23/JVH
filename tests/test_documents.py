@@ -62,9 +62,9 @@ def test_draft_separation(make):
             "prefixItems": [{"$ref": "absent"}],
         }
     )
-    assert not doc.nodes[0].refs
-    assert len(doc.diagnostics) == 2
-    assert "recursive scope is not evaluated" in render_html(doc)
+    assert doc.nodes[0].refs[0].key == "$recursiveRef"
+    assert not doc.diagnostics
+    assert "recursive scope rebinding" in render_html(doc)
     doc = make(
         {
             "$ref": "#",

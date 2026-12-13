@@ -60,6 +60,7 @@ def trace_data(doc, ids, rows):
     }
     return {
         "name": trace.name,
+        "mode": trace.mode,
         "valid": trace.valid,
         "steps": rows(
             {

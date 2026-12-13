@@ -35,7 +35,7 @@ export type Visit = {
   decisions: string[];
 };
 export type Data = {
-  trace: { name: string; valid: boolean; steps: Visit[] } | null;
+  trace: { name: string; mode?: string; valid: boolean; steps: Visit[] } | null;
   nodes: Schema[];
   files: { name: string; text: string[]; root: number }[];
   diagnostics: string[];

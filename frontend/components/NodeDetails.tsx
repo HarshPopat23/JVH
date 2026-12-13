@@ -146,7 +146,9 @@ export function NodeDetails(props: Props) {
             <>
               <p>
                 {r.dynamic
-                  ? "The outermost matching dynamic anchor can replace the initial target."
+                  ? r.key === "$recursiveRef"
+                    ? "The target follows the contiguous chain of resources with recursive anchors."
+                    : "The outermost matching dynamic anchor can replace the initial target."
                   : "This reference keeps its initial target."}
               </p>
               <button onClick={() => jump(r.initial!)}>
@@ -158,7 +160,7 @@ export function NodeDetails(props: Props) {
                   {r.choices.length === 1 ? "context" : "contexts"} →
                 </button>
               ) : (
-                r.key === "$dynamicRef" && (
+                ["$dynamicRef", "$recursiveRef"].includes(r.key) && (
                   <p>No resolved paths from the selected entries.</p>
                 )
               )}

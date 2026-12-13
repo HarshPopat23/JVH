@@ -1,7 +1,20 @@
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from .explain import COMMON, D7, D19, D20, DIALECTS, GROUPS, LABELS, MODERN, explain
+from .explain import (
+    COMMON,
+    D7,
+    D19,
+    D20,
+    D4,
+    LEGACY,
+    OLD_REF,
+    DIALECTS,
+    GROUPS,
+    LABELS,
+    MODERN,
+    explain,
+)
 from .inputs import MAX_NODES, MAX_RESOURCES, Inputs
 from .model import Document, Node, Options
 from .registry import Index, absolute, split
@@ -9,18 +22,19 @@ from .traversal import drive
 
 
 def identity(value, base, dialect, warn):
+    key = "id" if dialect in (*LEGACY, D4) else "$id"
     if (
         dialect not in LABELS
-        or "$id" not in value
-        or (dialect == D7 and "$ref" in value)
+        or key not in value
+        or (dialect in (*OLD_REF, D7) and "$ref" in value)
     ):
         return base, "", False
-    if not isinstance(value["$id"], str):
+    if not isinstance(value[key], str):
         warn("invalid $id (expected a string)")
         return base, "", False
     try:
-        uri, anchor = split(absolute(base, value["$id"]))
-        if anchor and (dialect != D7 or anchor.startswith("/")):
+        uri, anchor = split(absolute(base, value[key]))
+        if anchor and (dialect not in (*OLD_REF, D7) or anchor.startswith("/")):
             raise ValueError("unsupported nonempty fragment")
         return uri, anchor, not anchor or uri != base
     except ValueError as exc:
@@ -32,7 +46,11 @@ def dialect_uri(value):
     if not isinstance(value, str):
         return "(invalid dialect)"
     uri = value.removesuffix("#")
-    return D7 if uri == "https://json-schema.org/draft-07/schema" else uri
+    return (
+        "http://" + uri.removeprefix("https://")
+        if uri.startswith("https://json-schema.org/draft-")
+        else uri
+    )
 
 
 class Builder:
@@ -40,6 +58,7 @@ class Builder:
         self.doc = Document(unlimited=options.unlimited)
         self.inputs = Inputs(self.doc)
         self.index = Index(self.doc)
+        self.index.expand = self.reference_target
         self.options = options
         self.fallback = DIALECTS.get(options.dialect, options.dialect or D20)
         self.metadata = self.inputs.read(options.keywords) if options.keywords else {}
@@ -71,7 +90,7 @@ class Builder:
         declared = obj.get("$schema")
         dialect = inherited
         if "$schema" in obj:
-            if root or "$id" in obj:
+            if root or "$id" in obj or "id" in obj:
                 dialect = dialect_uri(declared)
             else:
                 warn(
@@ -166,6 +185,45 @@ class Builder:
             raise ValueError("explanations exceed 32 Mi characters")
         return node
 
+    def reference_target(self, root, fragment):
+        """An explicit reference may turn an otherwise unknown location into a schema."""
+        value = root.value
+        for token in fragment[1:].split("/"):
+            token = token.replace("~1", "/").replace("~0", "~")
+            try:
+                value = value[int(token)] if isinstance(value, list) else value[token]
+            except (KeyError, IndexError, TypeError, ValueError):
+                raise ValueError("reference pointer does not exist") from None
+        if not isinstance(value, (dict, bool)):
+            raise ValueError("reference pointer does not identify a schema")
+        pointer = root.pointer + fragment
+        owner = root
+        for candidate in self.doc.nodes:
+            if (
+                candidate.source == root.source
+                and pointer.startswith(candidate.pointer + "/")
+                and len(candidate.pointer) > len(owner.pointer)
+            ):
+                owner = candidate
+        suffix = pointer[len(owner.pointer) :]
+        if suffix.split("/")[1] in ("examples", "default", "enum", "const"):
+            raise ValueError("pointer identifies annotation data rather than a schema")
+        target = drive(
+            self.visit(
+                root.source,
+                root.retrieval,
+                value,
+                pointer.rsplit("/", 1)[-1],
+                "$ / referenced " + fragment,
+                pointer,
+                owner.relative + pointer[len(owner.pointer) :],
+                owner.uri,
+                owner.dialect,
+            )
+        )
+        owner.groups.setdefault("$referenced", []).append(target)
+        return target
+
     def build(self, schema_path):
         if not self.doc.unlimited and len(self.options.register) >= MAX_RESOURCES:
             raise ValueError(f"at most {MAX_RESOURCES - 1} registrations")
@@ -209,7 +267,7 @@ class Builder:
         if (
             self.options.auto_contexts
             or self.options.entries
-            or (explorer and self.doc.roots[0].dialect == D20)
+            or (explorer and (tracing or self.doc.roots[0].dialect in (D19, D20)))
         ):
             from .discovery import discover
 

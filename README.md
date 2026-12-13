@@ -32,23 +32,22 @@ expandable sections, reference links and raw JSON work without JavaScript.
 | --- | --- |
 | `-o`, `--output PATH` | Writes `schema-doc.html` in the current directory by default. Prints the absolute output path. Existing output is replaced after a successful render. Input aliases, including hard links, are protected. |
 | `--open` | Opens a file URI after writing. Browser failure leaves the file in place and reports its path. |
-| `--dialect VALUE` | Fallback for undeclared files. Use `7`, `2019-09`, `2020-12` (default), or a dialect URI. Declared dialects take priority. |
+| `--dialect VALUE` | Fallback for undeclared files. Use `0`, `1`, `2`, `3`, `4`, `6`, `7`, `2019-09`, `2020-12` (default), or a dialect URI. Declared dialects take priority. |
 | `--register URI=PATH` | Repeat to supply local files, including metaschemas. Quote the whole argument if it contains spaces. Use an absolute retrieval URI without a fragment. |
 | `--keywords PATH` | JSON object mapping custom names to plain descriptions, e.g. `{"x-owner":"Team responsible for this field."}`. No imported code or custom assertion evaluation. |
 | `--graph`, `--all` | Open the interactive graph with Documentation and Dynamic scope tabs. Both flags produce the same offline HTML. |
-| `--instance PATH` | Evaluate a JSON instance against one Draft 2020-12 entry and open the explorer on the execution trace. Implies `--graph`. |
-| `--auto-contexts` | Discover reachable dynamic scopes for Draft 2020-12. |
+| `--instance PATH` | Evaluate a JSON instance against one entry in its declared dialect and open the explorer on the execution trace. Implies `--graph`. |
+| `--auto-contexts` | Discover recursive scopes in 2019-09 and dynamic scopes in 2020-12. |
 | `--entry URI` | Choose a resource as a starting point. Repeat for multiple entries. Implies automatic discovery. |
-| `--contexts PATH` | Show verified paths to particular 2020-12 dynamic reference sites. |
+| `--contexts PATH` | Show verified paths to particular 2019-09 recursive or 2020-12 dynamic reference sites. |
 | `--unlimited` | Remove JVH complexity budgets for trusted inputs. See [large schemas](#very-large-or-deeply-nested-schemas). |
 | `--strict` | Any diagnostic suppresses both writing and opening, preserving any previous output. |
 
 Exit **0** means the page was written, including partial results and browser
 warnings. **1** means the instance failed validation and the HTML trace was written. **2** indicates usage, input, limit or file errors. **3** means strict
 mode stopped on a diagnostic. Diagnostics include unresolved or ambiguous
-references, unknown dialects, unsupported required vocabularies, 2019-09
-recursive keywords and disconnected contexts. A display-only keyword by itself
-does not trigger strict mode. Ordinary documentation performs structural checks. Instance tracing also checks the Draft 2020-12 metaschema.
+references, unknown dialects, unsupported required vocabularies and disconnected contexts. A display-only keyword by itself
+does not trigger strict mode. Ordinary documentation performs structural checks. Instance tracing also checks the applicable metaschema.
 
 An object containing only unfamiliar keys may be data. JVH warns when it sees
 no familiar schema keywords or extension prefixes. Pass the schema describing
@@ -60,7 +59,7 @@ Empty schemas and booleans work directly.
 The default command still produces the standalone documentation above.
 Add `--graph` (or `--all`) for an interactive viewer. Python callers can set
 `Options(graph=True)`. This also enables automatic context discovery for
-Draft 2020-12 inputs. No contexts file is needed.
+Draft 2019-09 and 2020-12 inputs. No contexts file is needed.
 
 ```powershell
 python -m jvh doc .\stress\large.schema.json --all --strict -o .\schema-doc.html --open
@@ -176,10 +175,11 @@ The trace contains the instance filename and escaped JSON Pointer paths,
 which can expose property names. JVH does not embed the instance document.
 Registered schemas and their source text remain embedded.
 
-Tracing requires a complete Draft 2020-12 graph. Custom dialects, missing
+Tracing requires a complete graph in the recognized dialects. Custom dialects, missing
 references and cycles without progress stop the build. Format and content
-are annotations. Patterns use Python's `regex` engine with a one-second
-timeout per match. Its syntax can differ from ECMAScript. Default limits include
+are annotations. The 2020-12 interpreter uses Python's `regex` engine with a one-second
+timeout per match. Historical validator visits delegate pattern assertions to
+python-jsonschema and its regular-expression behavior. Its syntax can differ from ECMAScript. Default limits include
 250,000 visits, 160 active visits, 32 Mi characters of instance pointers and
 4,300 digits per `multipleOf` coefficient. Use `--unlimited` to lift these budgets. An incomplete evaluation fails without replacing the output.
 
@@ -283,11 +283,17 @@ takes a branch.
 | Scope | Tested explanations and limitations |
 | --- | --- |
 | Draft 7, 2019-09 and 2020-12 | Boolean schemas, local required status, type unions, string and numeric constraints, object and array bounds, patterns, additional properties, contains, compositions, conditionals, examples, defaults, enum, read/write annotations. Parent and branch constraints stay separate. |
+| Drafts 0 and 1 | Core documentation and graph traversal, optional-by-declaration properties, schema-valued type unions, extends, requires, maxDecimal, legacy identifiers and dot-delimited reference fragments. Historical adapters provide validator visits. |
+| Draft 2 | Optional properties, schema-valued type unions, extends, requires, divisibleBy, uniqueItems and slash-delimited references. |
+| Draft 3 | Property-level required, disallow, extends, schema-valued type unions and legacy identifiers. |
+| Draft 4 | id, boolean exclusive bounds, tuples, dependencies, composition and static references. |
+| Draft 6 | $id, numeric exclusive bounds, const, contains and propertyNames. |
 | Draft 7 | Tuple `items`, `additionalItems`, `definitions`, `dependencies`, fragment IDs and ignored siblings of `$ref`. |
-| Draft 2019-09 | Legacy tuples, `$defs`, anchors, adjacent references, dependent and unevaluated rules, contains bounds, deprecation. `$recursiveRef` and `$recursiveAnchor` are display only. |
+| Draft 2019-09 | Legacy tuples, `$defs`, anchors, adjacent references, dependent and unevaluated rules, contains bounds, deprecation. Recursive references support initial resolution, automatic scope discovery, supplied paths and validator visits. |
 | Draft 2020-12 | `prefixItems` and trailing `items`, dependent and unevaluated rules, contains bounds, automatic dynamic scope discovery, supplied paths and instance tracing. |
+| Instance tracing | Drafts 0–7 and 2019-09 record actual validator descent and keyword outcomes. Internal annotation probes are omitted. Draft 2020-12 additionally records explicit branch decisions and evaluated locations. Formats and decoded content remain display-only. |
 | Partial support | Local explanations describe rules without computing successful branches, evaluated locations or inferred types. Format and content metadata are displayed without checking or decoding values. |
-| Display only | Unknown dialects, unfamiliar keywords and custom vocabularies preserve raw values. JVH never walks example, default, enum or extension payloads as schemas. |
+| Display only | Unknown dialects, unfamiliar keywords and custom vocabularies preserve raw values. JVH keeps example, default and enum payloads as data. An explicit reference may identify a schema inside another container, which is then shown under referenced schemas. |
 | Outside scope | Generated examples, Markdown, data-to-schema inference, remote retrieval and custom validators. |
 
 JVH indexes documented schema positions by retrieval URI, local file URI
@@ -349,3 +355,28 @@ at revision `c03f61e290a7f2d36f31ec16d2570c391c594797`, compatibility `=2020`.
 They use explicit dialects, separate files, example.com IDs, titles and the
 misspelling `typo`. See the [upstream license](examples/TEST-SUITE-LICENSE.txt)
 and the [2020-12 release notes](https://json-schema.org/draft/2020-12/release-notes).
+
+
+### Verify historical dialects
+
+Every supported dialect feeds both the documentation and Studio graph from the
+same schema model. The examples in `examples/dialects/` show each dialect.
+Future dialects and custom vocabularies retain the display-only fallback.
+
+Drafts 0–2 use historical core adapters built on Draft 3 primitives. Their
+metaschemas validate these core keyword shapes. Hyper-Schema link processing,
+custom type names and instance-reference semantics outside the implemented core
+remain display-only. These adapters are covered by targeted regression fixtures,
+rather than a claim of full historical conformance. Drafts 3–2020-12 also have
+a reproducible check against selected official test files:
+
+```sh
+python tests/check_official_dialects.py /path/to/JSON-Schema-Test-Suite
+```
+
+The reader pins revision `c03f61e290a7f2d36f31ec16d2570c391c594797` and honors
+the unified suite compatibility ranges. It checks 31 core keyword files.
+Historical behavior was checked against the archived
+[Draft 0](https://datatracker.ietf.org/doc/html/draft-zyp-json-schema-00),
+[Draft 1](https://datatracker.ietf.org/doc/html/draft-zyp-json-schema-01) and
+[Draft 2](https://datatracker.ietf.org/doc/html/draft-zyp-json-schema-02).

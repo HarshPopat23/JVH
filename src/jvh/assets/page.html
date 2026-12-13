@@ -3,13 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>{{ root.title or root.name }} · JVH</title>
-<style>{% include 'style.css' %}</style>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>{{ publishing.title or root.title or root.name }} · JVH</title>
+<style>{% include 'style.css' %}
+:root{--accent:{{ publishing.accent }}}a{color:var(--accent)}
+{{ publishing.css|safe }}</style>
 </head>
-<body>
+<body class="layout-{{ publishing.layout }}">
 {% macro target(node) -%}
-<a href="#{{ node.id }}">{{ node.uri }}#{{ node.relative }}</a>
+<a href="{{ publishing.href(node) }}">{{ node.uri }}#{{ node.relative }}</a>
 {%- endmacro %}
 {% macro automatic(ref) %}
 {% if ref.selections %}
@@ -24,7 +26,7 @@
 {% elif ref.initial %}<p>No path found from the selected entries.</p>{% endif %}
 {% endmacro %}
 {% macro raw(node) -%}
-<a class="raw" href="#{{ node.raw_id }}">Raw schema <span aria-hidden="true">↗︎</span></a>
+<a class="raw" href="{{ publishing.href(node,true) }}">Raw schema <span aria-hidden="true">↗︎</span></a>
 {%- endmacro %}
 {% macro card(n, top=false) %}
 {% if top %}
@@ -35,23 +37,24 @@
 <span class="support">{{ 'Local explanations' if n.dialect in labels else 'Display only' }}</span>
 </div>
 <h1>{{ n.title or n.name }}</h1>
-{% if n.description %}<p class="lede">{{ n.description }}</p>{% endif %}
+{% if n.description %}<div class="lede description">{{ n.description|markdown }}</div>{% endif %}
 <dl class="meta">
 <dt>Resource</dt><dd>{{ n.uri }}</dd>
 <dt>Source</dt><dd>{{ n.source }}</dd>
 <dt>Dialect</dt><dd>{{ n.dialect }}{{ ' (assumed)' if n.declared is none else '' }}</dd>
 </dl>
 {% else %}
-<details class="card" id="{{ n.id }}">
+<details class="card" id="{{ n.id }}"{{ " open" if publishing.layout == "expanded" }}>
 <summary>
 <span class="row"><strong>{{ n.name or '""' }}</strong><span class="kind">{{ n.kind }}</span>
 {% if n.required is not none %}<span class="{{ 'required' if n.required else 'optional' }}">{{ 'Required' if n.required else 'Optional' }}</span>{% endif %}
 {% if n.declared is not none or n.dialect not in labels %}<span class="tag">{{ labels.get(n.dialect,'Display only') }}</span>{% endif %}
 </span>
 {% if n.title %}<span class="sub">{{ n.title }}</span>{% endif %}
-{% if n.description %}<span class="sub">{{ n.description }}</span>{% endif %}
+
 </summary>
 <div class="inside">
+{% if n.description %}<div class="description">{{ n.description|markdown }}</div>{% endif %}
 <p class="path">{{ n.path }}</p>
 {% endif %}
 <div class="links"><a href="#{{ n.id }}">Permalink</a>{% if n is not sameas root %}{{ raw(n) }}{% endif %}</div>
@@ -86,7 +89,9 @@
 <div><code>{{ note.key }}</code>
 {% if note.status != 'Explained' %}<span class="tag">{{ note.status }}</span><div class="path">#{{ note.location }}</div>{% endif %}
 <p>{{ note.meaning }}</p></div>
-<pre>{{ note.value|pretty }}</pre>
+{% if note.key == "examples" and examples(n) %}
+<div>{% for value, status, message in examples(n) %}<section class="example"><strong class="example-{{ status }}">Example: {{ status }}</strong><p>{{ message }}</p><pre class="example-{{ publishing.examples_format }}">{{ value|example }}</pre></section>{% endfor %}</div>
+{% else %}<pre>{{ note.value|pretty }}</pre>{% endif %}
 </div>
 {% endif %}
 {% endfor %}
@@ -95,7 +100,7 @@
 <h2>{{ key|capitalize if key == 'properties' else key }} <span class="count">{{ children|length }}</span></h2>
 <p>{{ meaning(n,key) }}</p>
 {% for child in children %}
-{% if doc.unlimited %}<a href="#{{ child.id }}">{{ child.name or '""' }}</a>{{ " · " if not loop.last }}
+{% if doc.unlimited or (publishing.page and publishing.targets.get(child.id, publishing.page) != publishing.page) %}<a href="{{ publishing.href(child) }}">{{ child.name or '""' }}</a>{{ " · " if not loop.last }}
 {% else %}{{ card(child) }}{% endif %}
 {% endfor %}
 </section>
@@ -105,13 +110,16 @@
 <a class="skip" href="#overview">Skip to schema</a>
 <aside>
 <a class="brand" href="#overview">
+{% if publishing.logo %}<img class="brand-logo" src="{{ publishing.logo }}" alt="Site logo">{% endif %}
 <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#5142cb"/><path d="M14 8h-2q-2 0-2 3v3q0 3-4 3 4 0 4 3v3q0 3 2 3h2M20 8h2q2 0 2 3v3q0 3 4 3-4 0-4 3v3q0 3-2 3h-2" fill="none" stroke="white" stroke-width="2"/><circle cx="17" cy="17" r="2.4" fill="#d8ff95"/></svg>
-JVH <span>Schema docs</span></a>
+{{ publishing.title or "JVH" }} <span>Schema docs</span></a>
 <div id="searchbox" hidden>
 <label for="search"><svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m13 13 5 5" stroke="currentColor" stroke-width="1.7"/></svg></label>
 <input type="search" id="search" placeholder="Search schema" aria-label="Search schema"><kbd>/</kbd>
 </div>
 <nav aria-label="Documentation">
+{% if publishing.home %}<a href="{{ publishing.home }}">All schemas</a>{% endif %}
+{% for link in publishing.navigation %}<a href="{{ link.url }}">{{ link.label }}</a>{% endfor %}
 <a href="#overview">Overview</a>
 {% if doc.discovery %}<a href="#discovery">Dynamic contexts</a>{% endif %}
 <a href="#resources">Resources <span class="count">{{ doc.resources|length }}</span></a>
@@ -122,12 +130,13 @@ JVH <span>Schema docs</span></a>
 <div id="matches" role="status"></div>
 <nav id="tree" aria-label="Schemas and fields">
 {% for node in ([] if paged else doc.nodes) %}
-<a class="{{ 'file' if not node.pointer else 'field' }}" href="#{{ node.id }}" data-depth="{{ [node.pointer.count('/'), 6]|min }}" title="{{ node.path }}" data-text="{{ node.title }} {{ node.description }} {{ node.kind }} {{ node.path }} {{ node.uri }} {% for note in node.notes %}{{ note.key }} {% endfor %}{% for r in node.refs %}{{ r.literal }}{% endfor %}">{{ node.name or '""' }}</a>
+<a class="{{ 'file' if not node.pointer else 'field' }}" href="{{ publishing.href(node) }}" data-depth="{{ [node.pointer.count('/'), 6]|min }}" title="{{ node.path }}" data-text="{{ node.title }} {{ node.description }} {{ node.kind }} {{ node.path }} {{ node.uri }} {% for note in node.notes %}{{ note.key }} {% endfor %}{% for r in node.refs %}{{ r.literal }}{% endfor %}">{{ node.name or '""' }}</a>
 {% endfor %}
 </nav>
 </details>
 </aside>
 <main id="overview">
+<!--jvh-versions--><!--/jvh-versions-->
 <header><span>Schema <b>/</b> {{ root.name }}</span>{{ raw(root) }}</header>
 {% if doc.diagnostics %}<a class="alert" href="#diagnostics">{{ doc.diagnostics|length }} diagnostic(s) · Review partial coverage ↓</a>{% endif %}
 {% set auto = doc.discovery %}
@@ -157,17 +166,23 @@ JVH <span>Schema docs</span></a>
 </details>
 </section>
 {% endif %}
+{% if publishing.layout == "reference" %}
+<section aria-label="Field reference"><h2>Field reference</h2><table class="reference-table"><thead><tr><th>Field</th><th>Type</th><th>Presence</th><th>Description</th></tr></thead><tbody>
+{% for n in doc.nodes %}<tr><td><a href="{{ publishing.href(n) }}">{{ n.path or n.name }}</a></td><td>{{ n.kind }}</td><td>{{ "Required" if n.required else ("Optional" if n.required is not none else "—") }}</td><td>{{ n.description }}</td></tr>{% endfor %}
+</tbody></table></section>
+{% endif %}
 {% if paged %}
 <div id="chapter" data-size="{{ paged }}"></div>
 {% elif doc.unlimited %}
 {# Avoid recursive macros and the browser's DOM nesting limit. #}
-{% for node in doc.nodes %}{{ card(node,not node.pointer) }}{% endfor %}
+{% for node in doc.nodes %}{{ card(node,node in doc.roots) }}{% endfor %}
 {% else %}
 {% for node in doc.roots %}{{ card(node,true) }}{% endfor %}
 {% endif %}
 <section id="diagnostics"><h2>Diagnostics</h2>
 {% if doc.diagnostics %}<ul>{% for item in doc.diagnostics %}<li class="warn">{{ item }}</li>{% endfor %}</ul>
 {% elif doc.trace %}<p>No schema diagnostics. {{ doc.trace.name }} is {{ 'valid' if doc.trace.valid else 'invalid' }}. See Trace for the {{ doc.trace.steps|length }} evaluation visits.</p>
+{% elif publishing.check_examples %}<p>No schema diagnostics. See the example labels for validation results and coverage.</p>
 {% else %}<p>No diagnostics. JVH explains schema text without validating instances.</p>{% endif %}
 </section>
 <section id="resources"><h2>Resources</h2>
@@ -182,6 +197,8 @@ JVH <span>Schema docs</span></a>
 </details>
 {% endfor %}
 </section>
+{% if publishing.footer %}<footer>{{ publishing.footer }}</footer>{% endif %}
 </main>
-{% if not paged %}<script>{% include 'search.js' %}</script>{% endif %}
+<script>{% if not paged %}{% include 'search.js' %}{% endif %}
+{% include 'print.js' %}</script>
 </body></html>

@@ -510,3 +510,25 @@ pre {
   font-weight: 600;
   padding: 8px 0;
 }
+
+/* Publishing layouts retain full explanations and reference anchors. */
+.reference-table{width:100%;border-collapse:collapse;margin:1rem 0}.reference-table th,.reference-table td{border:1px solid #d5dbe7;padding:.6rem;text-align:left;vertical-align:top}.description table{border-collapse:collapse}.description th,.description td{border:1px solid #d5dbe7;padding:.4rem}.description pre{overflow:auto}.layout-compact .card{margin:.3rem 0}.layout-compact .note{padding:.5rem}.layout-compact main{font-size:.9rem}.layout-compact h2{font-size:1.15rem}
+
+.brand-logo{width:34px;height:34px;object-fit:contain}footer{margin-top:3rem;border-top:1px solid #d5dbe7;padding:1rem 0}
+
+/* Print is a document view: no sticky navigation, clipped code or dark fills. */
+@media print {
+  @page { margin: 16mm; }
+  html, body { background: white !important; color: black !important; font-size: 10pt; }
+  aside, .skip, #searchbox, #site-search, header, .links, .location { display: none !important; }
+  main, .site-index main { margin: 0 !important; padding: 0 !important; max-width: none !important; }
+  .card, article, .note, .resource, .reference, .demo, pre { background: white !important; color: black !important; box-shadow: none !important; }
+  pre, code, td, dd { white-space: pre-wrap !important; overflow-wrap: anywhere; overflow: visible !important; max-height: none !important; }
+  .note { display: block; }
+  h1, h2, h3, summary { break-after: avoid; }
+  pre, tr { break-inside: avoid; }
+  table { width: 100%; }
+  thead { display: table-header-group; }
+  details > :not(summary) { content-visibility: visible !important; display: block !important; }
+  a { color: black !important; text-decoration: underline; }
+}

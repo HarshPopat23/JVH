@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>{{ publishing.title or 'Schema documentation' }}</title>
+<style>{% include 'style.css' %}
+:root{--accent:{{ publishing.accent }}}a{color:var(--accent)}.site-index main{margin:0 auto;max-width:70rem;padding:2rem}#site-query{padding:.7rem;width:100%;max-width:30rem}{{ publishing.css|safe }}</style></head>
+<body class="site-index"><main>
+{% if publishing.logo %}<img class="brand-logo" src="{{ publishing.logo }}" alt="Site logo">{% endif %}
+<!--jvh-versions--><!--/jvh-versions-->
+<h1>{{ publishing.title or 'Schema documentation' }}</h1>
+<nav aria-label="Publishing navigation">{% for link in publishing.navigation %}<a href="{{ link.url }}">{{ link.label }}</a> {% endfor %}</nav>
+<section id="site-search" hidden><label for="site-query">Search all schemas and fields</label><br><input id="site-query" type="search"><p id="site-count" role="status"></p><ul id="site-results"></ul></section>
+<h2>Schemas</h2><ul>{% for entry in entries %}<li><a href="{{ entry.url }}">{{ entry.title }}</a> <span class="tag">{{ entry.dialect }}</span></li>{% endfor %}</ul>
+{% if publishing.footer %}<footer>{{ publishing.footer }}</footer>{% endif %}
+</main><script type="application/json" id="site-data">{{ search|safe }}</script><script>{% include 'site-search.js' %}</script></body></html>

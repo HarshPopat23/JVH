@@ -44,6 +44,25 @@ export function board(onPick: (id: number) => void) {
     getComputedStyle(host)
       .getPropertyValue("--" + name)
       .trim();
+  function tone(card: Card) {
+    const kind = card.tone || "";
+    const name = /false/.test(kind)
+      ? "false"
+      : /true/.test(kind)
+        ? "boolean"
+        : /object/.test(kind)
+          ? "object"
+          : /array/.test(kind)
+            ? "array"
+            : /integer|number/.test(kind)
+              ? "number"
+              : /string/.test(kind)
+                ? "string-node"
+                : /boolean/.test(kind)
+                  ? "boolean"
+                  : "neutral";
+    return color(name);
+  }
   let fitted = false;
   function fit() {
     fitted = true;
@@ -108,6 +127,7 @@ export function board(onPick: (id: number) => void) {
       el = document.createElement("div");
     el.className = "card";
     el.dataset.edge = card.edge;
+    el.dataset.tone = card.tone || "group";
     el.onpointerenter = () => {
       hovered = id;
       paint();
@@ -126,6 +146,25 @@ export function board(onPick: (id: number) => void) {
     title.textContent = card.label;
     detail.textContent = card.subtitle;
     button.append(title, detail);
+    for (const [key, value] of (card.rows || []).slice(0, 4)) {
+      const row = document.createElement("span");
+      row.className = "keyword-row";
+      const label = document.createElement("span");
+      label.className = "keyword-name";
+      label.textContent = key + ": ";
+      const content = document.createElement("span");
+      content.textContent = value;
+      row.title = key + ": " + value;
+      row.append(label, content);
+      button.append(row);
+    }
+    if ((card.rows?.length || 0) > 4) {
+      const rest = document.createElement("span");
+      rest.className = "more-rows";
+      rest.textContent =
+        "+" + (card.rows!.length - 4) + " details · click to inspect";
+      button.append(rest);
+    }
     button.onclick = () => (card.group ? toggle(id) : onPick(id));
     el.append(button);
     if (card.children.length) {
@@ -148,7 +187,6 @@ export function board(onPick: (id: number) => void) {
     };
     const panel = color("panel"),
       wash = color("wash"),
-      border = color("border"),
       accent = colors.reference;
     ctx.clearRect(0, 0, width, height);
     mini.clearRect(0, 0, 320, 196);
@@ -189,7 +227,9 @@ export function board(onPick: (id: number) => void) {
           const mid = (ax + sx) / 2;
           ctx.beginPath();
           ctx.moveTo(ax, ay);
-          ctx.bezierCurveTo(mid, ay, mid, by, sx, by);
+          ctx.lineTo(mid, ay);
+          ctx.lineTo(mid, by);
+          ctx.lineTo(sx, by);
           ctx.stroke();
           const tip = Math.min(8, 10 * z);
           ctx.beginPath();
@@ -204,9 +244,9 @@ export function board(onPick: (id: number) => void) {
       rects.push({
         x: sx,
         y: sy,
-        stroke: selected || matched ? accent : border,
+        stroke: selected || matched ? accent : tone(card),
         fill: selected || matched ? wash : panel,
-        stripe: selected ? accent : colors[card.edge],
+        stripe: selected ? accent : tone(card),
       });
       if (z < 0.3) continue;
       visible.add(b.id);
@@ -333,7 +373,9 @@ export function board(onPick: (id: number) => void) {
     const bounds = host.getBoundingClientRect();
     c.scale(out.width / width, out.height / height);
     for (const el of elements.values()) {
-      for (const node of el.querySelectorAll<HTMLElement>("b,small,.toggle")) {
+      for (const node of el.querySelectorAll<HTMLElement>(
+        "b,small,.toggle,.keyword-row,.more-rows",
+      )) {
         const r = node.getBoundingClientRect(),
           style = getComputedStyle(node);
         c.font =

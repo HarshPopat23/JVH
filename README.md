@@ -66,6 +66,10 @@ Draft 2020-12 inputs. No contexts file is needed.
 python -m jvh doc .\stress\large.schema.json --all --strict -o .\schema-doc.html --open
 ```
 
+The graph opens with the source pane collapsed. Use **Show source** to reveal it.
+Cards show a preview of keyword values with borders colored by schema type.
+Click a card for its full details. Both themes and PNG export are available.
+
 1. In **Graph**, use **+** on a card to expand it. Click a field to inspect
    its constraints, keyword explanations and source lines. A reference arrow
    ends at a shortcut to its initial target. Follow it to jump there. Dashed

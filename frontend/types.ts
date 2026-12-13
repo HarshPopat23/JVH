@@ -51,6 +51,8 @@ export type Card = {
   children: number[];
   parent: number;
   edge: string;
+  rows?: [string, string][];
+  tone?: string;
   group?: boolean;
   link?: boolean;
 };
@@ -62,5 +64,5 @@ export type LayoutRequest = {
   focus: number;
   revision: number;
 };
-export const W = 206,
-  H = 66;
+export const W = 246,
+  H = 156;

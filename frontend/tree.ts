@@ -57,6 +57,18 @@ export function tree(data: Data) {
     children: [],
     parent: -1,
     edge: "structure",
+    tone: n.kind,
+    rows: [
+      ...(n.description
+        ? [["description", n.description] as [string, string]]
+        : []),
+      ...n.refs.map((r): [string, string] => [r.key, r.literal]),
+      ...n.notes.map((v): [string, string] => [v[0], v[2]]),
+      ...n.groups.map((g): [string, string] => [
+        g[0],
+        g[2].map((id) => data.nodes[id].name).join(", "),
+      ]),
+    ],
   }));
   const append = (parent: number, card: Card) => {
     const id = cards.push(card) - 1;

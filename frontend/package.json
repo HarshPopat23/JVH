@@ -2,7 +2,8 @@
   "name": "jvh-explorer",
   "private": true,
   "scripts": {
-    "build": "tsc --noEmit && node build.mjs"
+    "build": "tsc --noEmit && node build.mjs",
+    "test": "node graph.test.mjs"
   },
   "devDependencies": {
     "@types/react": "19.3.3",

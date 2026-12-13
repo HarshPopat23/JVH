@@ -34,6 +34,7 @@ def check(browser, fallback, html):
     assert 1 < loc(".card").count() < 30
     assert loc("#resource option").count() == 424
     assert "17,076 dynamic sites" in loc("#graphView .status").inner_text()
+    page.get_by_label("Show source", exact=True).click()
     assert 10 < loc("#source .line").count() < 100
     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
     before = loc("#sourcePane").bounding_box()["width"]

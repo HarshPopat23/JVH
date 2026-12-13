@@ -38,7 +38,7 @@ function App({ model }: { model: Workspace }) {
   const [position, setPosition] = useState(() => initial(0));
   const { root, scope, card } = position;
   const [inspecting, inspect] = useState(false),
-    [source, showSource] = useState(true);
+    [source, showSource] = useState(false);
   const [sourceRequest, reveal] = useState(0);
   const [dark, setDark] = useState(
     () => matchMedia("(prefers-color-scheme:dark)").matches,

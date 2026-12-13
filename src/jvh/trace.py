@@ -142,7 +142,12 @@ LEAF = Validator({})
 def execute(index, instance, name, entries):
     doc = index.doc
     if any(n.dialect != D20 for n in doc.nodes):
-        raise ValueError("instance tracing requires Draft 2020-12 schemas")
+        from .compat_trace import execute as compatible_execute
+
+        try:
+            return compatible_execute(index, instance, name, entries)
+        except SchemaError as exc:
+            raise ValueError(f"invalid schema: {exc.message}") from exc
     if doc.diagnostics:
         raise ValueError(
             "cannot trace an incomplete schema graph: " + doc.diagnostics[0]

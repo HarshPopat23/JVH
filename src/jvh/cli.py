@@ -59,13 +59,13 @@ def main(argv=None):
         "--instance",
         type=Path,
         metavar="PATH",
-        help="trace one JSON instance against a Draft 2020-12 schema (implies --graph, exit 1 if invalid)",
+        help="trace one JSON instance against its declared schema dialect (implies --graph, exit 1 if invalid)",
     )
     doc.add_argument(
         "--graph",
         "--all",
         action="store_true",
-        help="add the offline graph, inspector and dynamic scope views (automatic discovery for Draft 2020-12)",
+        help="add the offline graph, inspector and dynamic scope views (recursive/dynamic discovery for 2019-09 and 2020-12)",
     )
     doc.add_argument(
         "-o",
@@ -79,7 +79,7 @@ def main(argv=None):
     )
     doc.add_argument(
         "--dialect",
-        help="fallback only: 7, 2019-09, 2020-12 (default), or a dialect URI",
+        help="fallback only: 0, 1, 2, 3, 4, 6, 7, 2019-09, 2020-12 (default), or a dialect URI",
     )
     doc.add_argument(
         "--register",
@@ -92,7 +92,7 @@ def main(argv=None):
     doc.add_argument(
         "--auto-contexts",
         action="store_true",
-        help="discover reachable Draft 2020-12 dynamic scopes from the input root",
+        help="discover reachable 2019-09 recursive and 2020-12 dynamic scopes from the input root",
     )
     doc.add_argument(
         "--entry",

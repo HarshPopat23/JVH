@@ -2,9 +2,9 @@
 
 from referencing import Registry
 from referencing.exceptions import Unresolvable
-from referencing.jsonschema import DRAFT202012
+from referencing.jsonschema import DRAFT202012, DRAFT201909, lookup_recursive_ref
 
-from .explain import D20
+from .explain import D19, D20
 from .model import Context
 from .registry import absolute, split
 
@@ -27,7 +27,7 @@ def site(index, start, coordinate, keyword):
         for group, children in current.groups.items():
             if group in ("then", "else") and "if" not in current.groups:
                 continue
-            if group not in ("$defs", "contentSchema"):
+            if group not in ("$defs", "definitions", "$referenced", "contentSchema"):
                 pending.extend(child for child in children if child.uri == start.uri)
     else:
         raise ValueError(f"disconnected site at {coordinate}")
@@ -40,6 +40,22 @@ def site(index, start, coordinate, keyword):
 def select(index, scope, ref):
     if not ref.dynamic:
         return ref.initial
+    if ref.key == "$recursiveRef":
+        registry = Registry()
+        for uri in dict.fromkeys([*scope, ref.initial.uri]):
+            node = index.resource(uri)
+            registry = registry.with_resource(
+                uri, DRAFT201909.create_resource(node.value)
+            )
+        resolver = registry.resolver(scope[0])
+        for uri in scope[1:]:
+            resolver = resolver.lookup(uri).resolver
+        selected = lookup_recursive_ref(resolver).contents
+        return next(
+            node
+            for node in index.resources.values()
+            if node is not None and node.value is selected
+        )
     # Project just the verified named anchors into an offline Registry. This
     # avoids crawling unknown payloads or letting a duplicate overwrite a name.
     name = ref.dynamic
@@ -61,7 +77,9 @@ def select(index, scope, ref):
 
 def demonstrate(index, cases):
     if not isinstance(cases, list):
-        raise ValueError("--contexts expects an array of paths")  # noqa: TRY004 - invalid input file
+        raise ValueError(
+            "--contexts expects an array of paths"
+        )  # noqa: TRY004 - invalid input file
     if not index.doc.unlimited and len(cases) > 64:
         raise ValueError("--contexts expects an array of at most 64 paths")
     for i, case in enumerate(cases):
@@ -81,15 +99,16 @@ def demonstrate(index, cases):
         try:
             current = index.resource(case["entry"])
             scope = [current.uri]
-            if current.dialect != D20:
-                raise ValueError("contexts require Draft 2020-12")
+            if current.dialect not in (D19, D20):
+                raise ValueError("contexts require Draft 2019-09 or 2020-12")
             for step in case["steps"]:
                 _, edge = site(index, current, step, "$ref")
                 current = edge.initial
-                if current.dialect != D20:
-                    raise ValueError("contexts require Draft 2020-12")
+                if current.dialect not in (D19, D20):
+                    raise ValueError("contexts require Draft 2019-09 or 2020-12")
                 scope.append(current.uri)
-            node, edge = site(index, current, case["target"], "$dynamicRef")
+            keyword = "$recursiveRef" if current.dialect == D19 else "$dynamicRef"
+            node, edge = site(index, current, case["target"], keyword)
             selected = select(index, scope, edge)
             node.contexts.append(
                 Context(

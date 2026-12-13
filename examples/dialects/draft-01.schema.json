@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json-schema.org/draft-01/schema#",
+  "title": "Draft 01 profile",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "score": {
+      "type": "integer",
+      "minimum": 0,
+      "optional": true
+    }
+  },
+  "examples": [
+    {
+      "name": "Harsh",
+      "score": 3
+    }
+  ]
+}

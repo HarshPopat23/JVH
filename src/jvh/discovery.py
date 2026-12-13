@@ -2,7 +2,7 @@
 
 from collections import defaultdict, deque
 
-from .explain import D20
+from .explain import D19, D20, LABELS
 from .model import Discovery, Route, Selection
 
 MAX_STATES = 1_000_000
@@ -19,10 +19,12 @@ class Scopes:
     def __init__(self, index, result):
         self.unlimited = index.doc.unlimited
         self.local = defaultdict(dict)
+        self.resources = index.resources
         names = {r.dynamic for n in index.doc.nodes for r in n.refs if r.dynamic}
         for uri, name in sorted(index.dynamic):
-            if name in names:
-                self.local[uri][name] = index.anchors[uri, name]
+            binding = "$recursive" if name == "" else name
+            if binding in names:
+                self.local[uri][binding] = index.anchors[uri, name]
         self.scopes = result.scopes
         self.scopes[0] = {}
         self.ids = {frozenset(): 0}
@@ -30,13 +32,23 @@ class Scopes:
         self.size = 0
 
     def enter(self, scope, uri):
-        if uri not in self.local:
+        node = self.resources.get(uri)
+        reset_recursive = node is not None and not (
+            node.dialect == D19
+            and isinstance(node.value, dict)
+            and node.value.get("$recursiveAnchor") is True
+        )
+        if uri not in self.local and not (
+            reset_recursive and "$recursive" in self.scopes[scope]
+        ):
             return scope
         key = scope, uri
         if key not in self.transitions:
             # The first resource declaring each dynamic name wins. Later
             # declarations cannot affect this path or any of its descendants.
             merged = self.local[uri] | self.scopes[scope]
+            if reset_recursive:
+                merged.pop("$recursive", None)
             bindings = frozenset(merged.items())
             if bindings not in self.ids:
                 self.size += len(merged)
@@ -51,7 +63,7 @@ class Scopes:
 
 def applicators(node):
     for keyword, children in node.groups.items():
-        if keyword in ("$defs", "contentSchema"):
+        if keyword in ("$defs", "definitions", "$referenced", "contentSchema"):
             continue
         if keyword in ("then", "else") and "if" not in node.groups:
             continue
@@ -81,11 +93,11 @@ def discover(index, entries):
     seen = set()
 
     def enqueue(node, scope, route=None, source=None, keyword="entry"):
-        if node.dialect != D20 or index.resources.get(node.uri) is None:
+        if node.dialect not in LABELS or index.resources.get(node.uri) is None:
             if node.uri not in unsupported:
                 unsupported.add(node.uri)
                 doc.diagnostics.append(
-                    f"Discovery skipped {node.uri}: requires an unambiguous Draft 2020-12 resource"
+                    f"Discovery skipped {node.uri}: requires an unambiguous supported resource"
                 )
                 result.complete = False
             return
@@ -97,7 +109,11 @@ def discover(index, entries):
         if not doc.unlimited and len(seen) >= MAX_STATES:
             raise DiscoveryLimit(f"exceeded {MAX_STATES} states")
         seen.add(state)
-        if not source or source.uri != node.uri or keyword in ("$ref", "$dynamicRef"):
+        if (
+            not source
+            or source.uri != node.uri
+            or keyword in ("$ref", "$dynamicRef", "$recursiveRef")
+        ):
             route = Route(len(result.routes) + 1, scope, node, route, source, keyword)
             result.routes.append(route)
         queue.append((node, scope, route))
@@ -116,7 +132,7 @@ def discover(index, entries):
                     if not ref.initial:
                         continue
                     target = ref.initial
-                    if ref.key == "$dynamicRef":
+                    if ref.key in ("$dynamicRef", "$recursiveRef"):
                         if ref.dynamic:
                             target = result.scopes[scope].get(ref.dynamic, target)
                             if target is None:  # ambiguous anchor, already diagnosed

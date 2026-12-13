@@ -211,8 +211,8 @@ def test_cross_dialect_and_ambiguous_scope(make):
     other = make(
         {"$schema": "https://json-schema.org/draft/2019-09/schema"}, auto_contexts=True
     )
-    assert not other.discovery.complete
-    assert "2020-12" in other.diagnostics[0]
+    assert other.discovery.complete
+    assert not other.diagnostics
     doc = make(
         {
             "$id": "https://e.test/main",

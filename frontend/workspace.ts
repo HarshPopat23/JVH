@@ -16,7 +16,9 @@ export function indexSchema(data: Data) {
   const graph = tree(data);
   const all = nodes.map((_, i) => i);
   const dynamic = (id: number) =>
-    nodes[id].refs.find((r) => r.key === "$dynamicRef");
+    nodes[id].refs.find((r) =>
+      ["$dynamicRef", "$recursiveRef"].includes(r.key),
+    );
   const siteIds = all.filter((i) => dynamic(i)?.choices.length);
   const resources = all.filter((i) => !nodes[i].relative);
   const address = (i: number) => nodes[i].uri + "#" + nodes[i].relative;

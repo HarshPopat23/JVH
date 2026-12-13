@@ -184,8 +184,7 @@ def test_recursion_and_escaped_instance_pointer(make, instance):
 
 def test_scope_limits_and_invalid_inputs(make, instance, monkeypatch):
     data = instance({})
-    with pytest.raises(ValueError, match="Draft 2020-12"):
-        make({}, instance=data, dialect="7")
+    assert make({}, instance=data, dialect="7").trace.valid
     with pytest.raises(ValueError, match="single entry"):
         make({}, instance=data, entries=["urn:a", "urn:b"])
     with pytest.raises(ValueError, match="unregistered"):
